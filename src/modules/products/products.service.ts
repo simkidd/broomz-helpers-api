@@ -1,0 +1,184 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { Prisma } from '../../generated/prisma/client.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { AuditService } from '../audit-logs/audit.service.js';
+import { orderBy } from '../../common/dto/pagination.dto.js';
+import { paginated, skipTake } from '../../common/utils/pagination.js';
+import { slugify } from '../../common/utils/text.js';
+import type { RequestContext } from '../../common/decorators/index.js';
+import type {
+  AddProductImageDto,
+  CreateProductDto,
+  ProductQueryDto,
+  UpdateProductDto,
+} from './dto/product.dto.js';
+
+const include = {
+  images: { orderBy: { sortOrder: 'asc' } },
+  category: { select: { id: true, name: true, slug: true } },
+} satisfies Prisma.ProductInclude;
+
+@Injectable()
+export class ProductsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
+
+  async list(q: ProductQueryDto, activeOnly: boolean) {
+    const where: Prisma.ProductWhereInput = {
+      ...(activeOnly
+        ? { isActive: true }
+        : q.isActive !== undefined
+          ? { isActive: q.isActive === 'true' }
+          : {}),
+      ...(q.inStock !== undefined ? { inStock: q.inStock === 'true' } : {}),
+      ...(q.category ? { category: { slug: q.category } } : {}),
+      ...(q.search
+        ? {
+            OR: [
+              { name: { contains: q.search, mode: 'insensitive' } },
+              { description: { contains: q.search, mode: 'insensitive' } },
+              { sku: { contains: q.search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.product.findMany({
+        where,
+        include,
+        orderBy: q.sortBy
+          ? orderBy(
+              q,
+              ['name', 'priceKobo', 'createdAt', 'sortOrder'],
+              'sortOrder',
+            )
+          : [{ sortOrder: 'asc' }, { name: 'asc' }],
+        ...skipTake(q.page, q.limit),
+      }),
+      this.prisma.product.count({ where }),
+    ]);
+    return paginated(rows, total, q.page, q.limit);
+  }
+
+  async getBySlug(slug: string) {
+    const p = await this.prisma.product.findFirst({
+      where: { slug, isActive: true },
+      include,
+    });
+    if (!p) throw new NotFoundException('Product not found');
+    return p;
+  }
+
+  async getById(id: string) {
+    const p = await this.prisma.product.findUnique({ where: { id }, include });
+    if (!p) throw new NotFoundException('Product not found');
+    return p;
+  }
+
+  private async uniqueSlug(base: string) {
+    let slug = base || 'product';
+    for (
+      let i = 2;
+      await this.prisma.product.findUnique({ where: { slug } });
+      i++
+    )
+      slug = `${base}-${i}`;
+    return slug;
+  }
+
+  async create(dto: CreateProductDto, ctx: RequestContext) {
+    if (
+      dto.slug &&
+      (await this.prisma.product.findUnique({ where: { slug: dto.slug } }))
+    )
+      throw new ConflictException('A product with this slug already exists');
+    const p = await this.prisma.product.create({
+      data: {
+        ...dto,
+        slug: dto.slug ?? (await this.uniqueSlug(slugify(dto.name))),
+      },
+      include,
+    });
+    await this.audit.log(ctx, {
+      action: 'product.created',
+      entityType: 'Product',
+      entityId: p.id,
+      metadata: { name: p.name },
+    });
+    return p;
+  }
+
+  async update(id: string, dto: UpdateProductDto, ctx: RequestContext) {
+    await this.getById(id);
+    const p = await this.prisma.product.update({
+      where: { id },
+      data: dto,
+      include,
+    });
+    await this.audit.log(ctx, {
+      action: 'product.updated',
+      entityType: 'Product',
+      entityId: id,
+      metadata: { changes: dto },
+    });
+    return p;
+  }
+
+  async remove(id: string, ctx: RequestContext) {
+    const used = await this.prisma.bookingItem.count({
+      where: { productId: id },
+    });
+    if (used > 0)
+      throw new ConflictException(
+        'This product appears in orders. Deactivate it instead of deleting it.',
+      );
+    await this.prisma.product.delete({ where: { id } });
+    await this.audit.log(ctx, {
+      action: 'product.deleted',
+      entityType: 'Product',
+      entityId: id,
+    });
+    return { success: true };
+  }
+
+  async addImage(id: string, dto: AddProductImageDto, ctx: RequestContext) {
+    await this.getById(id);
+    const count = await this.prisma.productImage.count({
+      where: { productId: id },
+    });
+    const img = await this.prisma.productImage.create({
+      data: {
+        productId: id,
+        url: dto.url,
+        altText: dto.altText,
+        sortOrder: dto.sortOrder ?? count,
+      },
+    });
+    await this.audit.log(ctx, {
+      action: 'product.image_added',
+      entityType: 'Product',
+      entityId: id,
+    });
+    return img;
+  }
+
+  async removeImage(id: string, imageId: string, ctx: RequestContext) {
+    const res = await this.prisma.productImage.deleteMany({
+      where: { id: imageId, productId: id },
+    });
+    if (res.count === 0) throw new NotFoundException('Image not found');
+    await this.audit.log(ctx, {
+      action: 'product.image_removed',
+      entityType: 'Product',
+      entityId: id,
+      metadata: { imageId },
+    });
+    return { success: true };
+  }
+}

@@ -1,0 +1,685 @@
+// Broomz Helpers API — Prisma schema (PostgreSQL / Neon)
+//
+// MONEY RULE: every monetary column is an Int holding NGN *kobo* (1 NGN = 100 kobo).
+// Floating point is never used for money. Convert to naira only for display.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────── Enums ─────────────────────────
+
+enum RoleName {
+  SUPER_ADMIN
+  ADMIN
+  OPERATIONS_MANAGER
+  STAFF
+  CUSTOMER // internal role for registered customer accounts (not an admin role)
+}
+
+enum PricingModel {
+  FIXED
+  STARTING_FROM
+  QUOTATION_REQUIRED
+  CONSULTATION_REQUIRED
+}
+
+enum DepositType {
+  NONE
+  FIXED_AMOUNT
+  PERCENTAGE
+}
+
+// Drives the default booking-requirement fields seeded for a service.
+enum ServiceKind {
+  JANITORIAL
+  WASTE_MANAGEMENT
+  FUMIGATION
+  PRODUCT_ORDER
+  DESIGN
+  MOVING
+  ERRAND
+  LOGISTICS
+  GENERAL
+}
+
+enum BookingStatus {
+  PENDING
+  UNDER_REVIEW
+  AWAITING_QUOTE
+  AWAITING_PAYMENT
+  CONFIRMED
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+enum AvailabilityScope {
+  BUSINESS
+  SERVICE
+  STAFF
+}
+
+enum PaymentType {
+  DEPOSIT
+  BALANCE
+  FULL
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  ABANDONED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+enum NotificationChannel {
+  EMAIL
+  WHATSAPP
+}
+
+enum NotificationType {
+  BOOKING_RECEIVED
+  BOOKING_APPROVED
+  BOOKING_REJECTED
+  BOOKING_CONFIRMED
+  PAYMENT_REQUEST
+  PAYMENT_CONFIRMATION
+  BOOKING_RESCHEDULED
+  BOOKING_REMINDER
+  BOOKING_COMPLETED
+  BOOKING_CANCELLED
+  PASSWORD_RESET
+  ENQUIRY_RECEIVED
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+  SKIPPED // provider not configured — we never pretend a message was sent
+}
+
+enum EnquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESOLVED
+  CLOSED
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+// ───────────────────────── Identity ─────────────────────────
+
+model Role {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        RoleName @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  users       User[]
+
+  @@map("roles")
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  phone        String?
+  roleId       String    @db.Uuid
+  role         Role      @relation(fields: [roleId], references: [id])
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  staffProfile StaffProfile?
+  customer     Customer?
+  refreshTokens      RefreshToken[]
+  passwordResets     PasswordResetToken[]
+  bookingNotes       BookingNote[]
+  statusChanges      BookingStatusHistory[]
+  assignmentsMade    BookingAssignment[]    @relation("AssignedBy")
+  assignedEnquiries  Enquiry[]
+  refundsCreated     Refund[]
+  auditLogs          AuditLog[]
+
+  @@index([roleId])
+  @@index([isActive])
+  @@map("users")
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash    String    @unique
+  familyId     String    @db.Uuid
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?   @db.Uuid
+  userAgent    String?
+  ipAddress    String?
+  createdAt    DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Customer {
+  id          String   @id @default(uuid()) @db.Uuid
+  userId      String?  @unique @db.Uuid
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName    String
+  email       String?
+  phone       String
+  whatsappPhone String?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  bookings       Booking[]
+  enquiries      Enquiry[]
+  notifications  Notification[]
+
+  @@index([email])
+  @@index([phone])
+  @@index([fullName])
+  @@map("customers")
+}
+
+model StaffProfile {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String   @unique @db.Uuid
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobTitle     String?
+  employeeCode String?  @unique
+  skills       String[]
+  isBookable   Boolean  @default(true) // can be assigned to bookings
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  assignments      BookingAssignment[]
+  availabilityRules AvailabilityRule[]
+  blockedDates      BlockedDate[]
+
+  @@map("staff_profiles")
+}
+
+// ───────────────────────── Catalogue ─────────────────────────
+
+model ServiceCategory {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  services  Service[]
+  products  Product[]
+  enquiries Enquiry[]
+
+  @@index([isActive, sortOrder])
+  @@map("service_categories")
+}
+
+model Service {
+  id         String          @id @default(uuid()) @db.Uuid
+  categoryId String          @db.Uuid
+  category   ServiceCategory @relation(fields: [categoryId], references: [id])
+  name       String
+  slug       String          @unique
+  summary    String?
+  description String
+  imageUrl   String?
+  benefits   String[]
+  isActive   Boolean         @default(true)
+  sortOrder  Int             @default(0)
+
+  kind          ServiceKind  @default(GENERAL)
+  pricingModel  PricingModel @default(QUOTATION_REQUIRED)
+  basePriceKobo Int? // optional; never invented — configured by admins
+  depositType   DepositType  @default(NONE)
+  depositValue  Int? // kobo when FIXED_AMOUNT, basis points (1% = 100) when PERCENTAGE
+
+  // Scheduling
+  requiresScheduling      Boolean @default(true)
+  estimatedDurationMinutes Int?
+  slotDurationMinutes     Int? // overrides estimated duration / business default
+  bufferMinutes           Int? // overrides business default buffer
+  capacity                Int     @default(1) // concurrent bookings allowed for the same slot
+  minNoticeHours          Int? // overrides business default
+  maxAdvanceDays          Int? // overrides business default
+
+  // Admin-configurable booking requirement fields (validated against on booking)
+  bookingFields Json @default("[]")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  bookings          Booking[]
+  availabilityRules AvailabilityRule[]
+  blockedDates      BlockedDate[]
+
+  @@index([categoryId])
+  @@index([isActive, sortOrder])
+  @@map("services")
+}
+
+model Product {
+  id          String   @id @default(uuid()) @db.Uuid
+  categoryId  String?  @db.Uuid
+  category    ServiceCategory? @relation(fields: [categoryId], references: [id])
+  name        String
+  slug        String   @unique
+  sku         String?  @unique
+  description String
+  unit        String? // e.g. "litre", "pack"
+  priceKobo   Int? // optional; admin configured
+  minOrderQuantity Int @default(1)
+  inStock     Boolean  @default(true)
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  images ProductImage[]
+  items  BookingItem[]
+
+  @@index([isActive, sortOrder])
+  @@index([categoryId])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  productId String   @db.Uuid
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  altText   String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([productId, sortOrder])
+  @@map("product_images")
+}
+
+// ───────────────────────── Bookings ─────────────────────────
+
+model Booking {
+  id        String        @id @default(uuid()) @db.Uuid
+  reference String        @unique
+  status    BookingStatus @default(PENDING)
+
+  serviceId  String   @db.Uuid
+  service    Service  @relation(fields: [serviceId], references: [id])
+  customerId String   @db.Uuid
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  // Contact snapshot at time of booking
+  contactName  String
+  contactEmail String?
+  contactPhone String
+
+  // Location
+  addressLine String?
+  city        String?
+  state       String?
+  locationNotes String?
+
+  // Schedule (UTC). blockedUntil = scheduledEnd + buffer; it is what other bookings conflict with.
+  scheduledStart DateTime?
+  scheduledEnd   DateTime?
+  blockedUntil   DateTime?
+
+  // Service-specific answers, validated against Service.bookingFields
+  details       Json     @default("{}")
+  customerNotes String?
+
+  // Commercials (kobo)
+  currency            String @default("NGN")
+  quotedAmountKobo    Int?
+  depositRequiredKobo Int?
+  amountPaidKobo      Int    @default(0)
+  amountRefundedKobo  Int    @default(0)
+
+  rejectionReason    String?
+  cancellationReason String?
+  cancelledBy        String?
+  rescheduleCount    Int       @default(0)
+  reminderSentAt     DateTime?
+  confirmedAt        DateTime?
+  completedAt        DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items       BookingItem[]
+  assignments BookingAssignment[]
+  history     BookingStatusHistory[]
+  notes       BookingNote[]
+  payments    Payment[]
+  notifications Notification[]
+
+  @@index([status])
+  @@index([serviceId, scheduledStart])
+  @@index([customerId])
+  @@index([scheduledStart])
+  @@index([createdAt])
+  @@index([contactPhone])
+  @@index([contactEmail])
+  @@map("bookings")
+}
+
+model BookingItem {
+  id             String   @id @default(uuid()) @db.Uuid
+  bookingId      String   @db.Uuid
+  booking        Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  productId      String?  @db.Uuid
+  product        Product? @relation(fields: [productId], references: [id])
+  description    String
+  quantity       Int      @default(1)
+  unitPriceKobo  Int?
+  totalKobo      Int?
+  createdAt      DateTime @default(now())
+
+  @@index([bookingId])
+  @@index([productId])
+  @@map("booking_items")
+}
+
+model BookingAssignment {
+  id             String       @id @default(uuid()) @db.Uuid
+  bookingId      String       @db.Uuid
+  booking        Booking      @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  staffProfileId String       @db.Uuid
+  staffProfile   StaffProfile @relation(fields: [staffProfileId], references: [id])
+  assignedById   String?      @db.Uuid
+  assignedBy     User?        @relation("AssignedBy", fields: [assignedById], references: [id])
+  // Copy of the booking window so the database itself can reject overlapping staff assignments
+  // (exclusion constraint added in the init migration — see prisma/migrations).
+  startsAt       DateTime
+  endsAt         DateTime
+  releasedAt     DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([bookingId])
+  @@index([staffProfileId, startsAt])
+  @@map("booking_assignments")
+}
+
+model BookingStatusHistory {
+  id         String         @id @default(uuid()) @db.Uuid
+  bookingId  String         @db.Uuid
+  booking    Booking        @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  fromStatus BookingStatus?
+  toStatus   BookingStatus
+  note       String?
+  actorId    String?        @db.Uuid
+  actor      User?          @relation(fields: [actorId], references: [id])
+  actorLabel String // "customer", "system", "paystack", or the staff member's name
+  createdAt  DateTime       @default(now())
+
+  @@index([bookingId, createdAt])
+  @@map("booking_status_history")
+}
+
+model BookingNote {
+  id        String   @id @default(uuid()) @db.Uuid
+  bookingId String   @db.Uuid
+  booking   Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  authorId  String   @db.Uuid
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([bookingId, createdAt])
+  @@map("booking_notes")
+}
+
+// ───────────────────────── Scheduling ─────────────────────────
+
+model AvailabilityRule {
+  id             String            @id @default(uuid()) @db.Uuid
+  scope          AvailabilityScope
+  serviceId      String?           @db.Uuid
+  service        Service?          @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  staffProfileId String?           @db.Uuid
+  staffProfile   StaffProfile?     @relation(fields: [staffProfileId], references: [id], onDelete: Cascade)
+  dayOfWeek      Int // 0 = Sunday … 6 = Saturday
+  startTime      String // "HH:mm" in business timezone
+  endTime        String
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([scope, serviceId, dayOfWeek])
+  @@index([scope, staffProfileId, dayOfWeek])
+  @@map("availability_rules")
+}
+
+model BlockedDate {
+  id             String            @id @default(uuid()) @db.Uuid
+  scope          AvailabilityScope @default(BUSINESS)
+  serviceId      String?           @db.Uuid
+  service        Service?          @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  staffProfileId String?           @db.Uuid
+  staffProfile   StaffProfile?     @relation(fields: [staffProfileId], references: [id], onDelete: Cascade)
+  date           DateTime          @db.Date
+  startTime      String? // null = whole day
+  endTime        String?
+  reason         String?
+  isHoliday      Boolean           @default(false)
+  createdAt      DateTime          @default(now())
+
+  @@index([date, scope])
+  @@index([serviceId, date])
+  @@index([staffProfileId, date])
+  @@map("blocked_dates")
+}
+
+// ───────────────────────── Payments ─────────────────────────
+
+model Payment {
+  id          String        @id @default(uuid()) @db.Uuid
+  bookingId   String        @db.Uuid
+  booking     Booking       @relation(fields: [bookingId], references: [id])
+  reference   String        @unique // our reference, sent to Paystack
+  type        PaymentType
+  status      PaymentStatus @default(PENDING)
+  amountKobo  Int
+  currency    String        @default("NGN")
+  provider    String        @default("PAYSTACK")
+  customerEmail String
+  authorizationUrl String?
+  accessCode  String?
+  paystackTransactionId String? @unique
+  channel     String?
+  gatewayResponse String?
+  paidAt      DateTime?
+  verifiedAt  DateTime?
+  amountRefundedKobo Int    @default(0)
+  metadata    Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  refunds Refund[]
+
+  @@index([bookingId])
+  @@index([status, createdAt])
+  @@map("payments")
+}
+
+model Refund {
+  id          String       @id @default(uuid()) @db.Uuid
+  paymentId   String       @db.Uuid
+  payment     Payment      @relation(fields: [paymentId], references: [id])
+  amountKobo  Int
+  reason      String?
+  status      RefundStatus @default(PENDING)
+  paystackRefundId String? @unique
+  failureReason String?
+  createdById String?      @db.Uuid
+  createdBy   User?        @relation(fields: [createdById], references: [id])
+  processedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([paymentId])
+  @@map("refunds")
+}
+
+// Idempotency ledger for inbound provider webhooks.
+model WebhookEvent {
+  id          String        @id @default(uuid()) @db.Uuid
+  provider    String
+  eventKey    String // deterministic key derived from event type + provider ids
+  eventType   String
+  status      WebhookStatus @default(RECEIVED)
+  payload     Json
+  error       String?
+  receivedAt  DateTime      @default(now())
+  processedAt DateTime?
+
+  @@unique([provider, eventKey])
+  @@map("webhook_events")
+}
+
+// ───────────────────────── Comms & operations ─────────────────────────
+
+model Notification {
+  id          String              @id @default(uuid()) @db.Uuid
+  channel     NotificationChannel
+  type        NotificationType
+  status      NotificationStatus  @default(QUEUED)
+  recipient   String
+  subject     String?
+  body        String
+  provider    String?
+  providerMessageId String?
+  error       String?
+  bookingId   String?             @db.Uuid
+  booking     Booking?            @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  customerId  String?             @db.Uuid
+  customer    Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  sentAt      DateTime?
+  createdAt   DateTime            @default(now())
+
+  @@index([bookingId])
+  @@index([status, createdAt])
+  @@index([channel, type])
+  @@map("notifications")
+}
+
+model Enquiry {
+  id          String          @id @default(uuid()) @db.Uuid
+  name        String
+  email       String?
+  phone       String
+  categoryId  String?         @db.Uuid
+  category    ServiceCategory? @relation(fields: [categoryId], references: [id])
+  customerId  String?         @db.Uuid
+  customer    Customer?       @relation(fields: [customerId], references: [id])
+  subject     String?
+  message     String
+  status      EnquiryStatus   @default(NEW)
+  assignedToId String?        @db.Uuid
+  assignedTo  User?           @relation(fields: [assignedToId], references: [id])
+  adminNotes  String?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([categoryId])
+  @@map("enquiries")
+}
+
+model BusinessSettings {
+  id        String   @id @default(uuid()) @db.Uuid
+  key       String   @unique @default("default")
+  businessName String @default("Broomz Empire Limited")
+  brandName    String @default("Broomz Helpers")
+  tagline      String @default("Protecting Spaces. Protecting Lives.")
+  phones       String[]
+  instagramHandle String?
+  tiktokHandle    String?
+  // Deliberately nullable: never invent these. Admins fill them in.
+  contactEmail    String?
+  address         String?
+  whatsappNumber  String? // only set once confirmed WhatsApp-enabled
+  timezone        String @default("Africa/Lagos")
+  currency        String @default("NGN")
+  defaultSlotMinutes   Int @default(120)
+  defaultBufferMinutes Int @default(30)
+  minNoticeHours       Int @default(24)
+  maxAdvanceDays       Int @default(90)
+  reminderHoursBefore  Int @default(24)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("business_settings")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorLabel String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([actorId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
