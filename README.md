@@ -1,6 +1,6 @@
 # Broomz Helpers API
 
-Backend for **Broomz Empire Limited** (brand: **Broomz Helpers** — *Protecting Spaces. Protecting Lives.*): public website data, online service booking, scheduling, staff management, Paystack payments, notifications and administration.
+Backend for **Broomz Empire Limited** (brand: **Broomz Helpers** — _Protecting Spaces. Protecting Lives._): public website data, online service booking, scheduling, staff management, Paystack payments, notifications and administration.
 
 **Stack:** NestJS 12 · TypeScript · PostgreSQL (Neon) · Prisma 7 · JWT + RBAC · class-validator · Swagger · Paystack · Resend · WhatsApp Business (optional) · S3-compatible storage.
 
@@ -22,30 +22,31 @@ Everything except `DATABASE_URL`, `JWT_ACCESS_SECRET` and `FRONTEND_URL` is opti
 
 ## Scripts
 
-| Script | Purpose |
-|---|---|
-| `npm run start:dev` | Watch mode |
-| `npm run build` / `npm run start:prod` | Production build / run (`node dist/main.js`) |
-| `npm test` | Unit tests (35) |
-| `npm run test:e2e` | End-to-end tests (48) against a real PostgreSQL + fake Paystack — see below |
-| `npm run db:migrate` | Create a new migration in development (`prisma migrate dev`) |
-| `npm run db:deploy` | Apply migrations in staging/production |
-| `npm run db:seed` | Idempotent seed |
-| `npm run docs:api` | Regenerate `docs/API.md` from the OpenAPI document |
+| Script                                 | Purpose                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `npm run start:dev`                    | Watch mode                                                                  |
+| `npm run build` / `npm run start:prod` | Production build / run (`node dist/main.js`)                                |
+| `npm test`                             | Unit tests (35)                                                             |
+| `npm run test:e2e`                     | End-to-end tests (48) against a real PostgreSQL + fake Paystack — see below |
+| `npm run db:migrate`                   | Create a new migration in development (`prisma migrate dev`)                |
+| `npm run db:deploy`                    | Apply migrations in staging/production                                      |
+| `npm run db:seed`                      | Idempotent seed                                                             |
+| `npm run docs:api`                     | Regenerate `docs/API.md` from the OpenAPI document                          |
 
 ### Running the e2e tests
+
 They **wipe** the database named by `TEST_DATABASE_URL` (default `postgresql://broomz:broomz@localhost:5432/broomz_test`; the name must contain `test`). They rebuild it from the real migration, run the real seed and boot the real app. Rate limiting is disabled only when `NODE_ENV=test`.
 
 ## Documentation
 
-| | |
-|---|---|
-| [docs/API.md](docs/API.md) | Every endpoint (generated). Interactive: `/docs` |
-| [docs/PAYSTACK.md](docs/PAYSTACK.md) | Payment flow, webhook, test/live mode, refunds |
-| [docs/WHATSAPP.md](docs/WHATSAPP.md) | WhatsApp provider setup (and what happens without it) |
-| [docs/DATABASE.md](docs/DATABASE.md) | Neon setup, schema overview, money rules, migrations |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Deploying (Render / Railway / Fly / Docker-less), checklist |
-| [docs/FRONTEND-INTEGRATION.md](docs/FRONTEND-INTEGRATION.md) | What the separate Next.js app needs to know |
+|                                                              |                                                             |
+| ------------------------------------------------------------ | ----------------------------------------------------------- |
+| [docs/API.md](docs/API.md)                                   | Every endpoint (generated). Interactive: `/docs`            |
+| [docs/PAYSTACK.md](docs/PAYSTACK.md)                         | Payment flow, webhook, test/live mode, refunds              |
+| [docs/WHATSAPP.md](docs/WHATSAPP.md)                         | WhatsApp provider setup (and what happens without it)       |
+| [docs/DATABASE.md](docs/DATABASE.md)                         | Neon setup, schema overview, money rules, migrations        |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)                     | Deploying (Render / Railway / Fly / Docker-less), checklist |
+| [docs/FRONTEND-INTEGRATION.md](docs/FRONTEND-INTEGRATION.md) | What the separate Next.js app needs to know                 |
 
 ## Architecture
 
@@ -69,13 +70,13 @@ Controllers are thin; business rules live in services; third-party calls are iso
 
 ## Roles & access
 
-| Role | Can |
-|---|---|
-| **Super Admin** | Everything, incl. managing Admins, settings, refunds, audit logs |
-| **Admin** | Catalogue, products, staff, settings, users below Admin, refunds, audit logs, all operations |
+| Role                   | Can                                                                                                            |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Super Admin**        | Everything, incl. managing Admins, settings, refunds, audit logs                                               |
+| **Admin**              | Catalogue, products, staff, settings, users below Admin, refunds, audit logs, all operations                   |
 | **Operations Manager** | Bookings (approve/reject/reschedule/assign/cancel), calendar, customers, enquiries, payments (read), dashboard |
-| **Staff** | See **only bookings assigned to them**; start/complete those jobs; own calendar |
-| *Customer* (internal) | Optional account: booking history (`/bookings/my`), claim guest bookings |
+| **Staff**              | See **only bookings assigned to them**; start/complete those jobs; own calendar                                |
+| _Customer_ (internal)  | Optional account: booking history (`/bookings/my`), claim guest bookings                                       |
 
 Guests book with no account. A booking is retrieved with its **reference + the phone/email used** (same error for "not found" and "wrong contact"). Every non-public route is guarded; an e2e test fails the build if a route is added without a role or if an `admin/*` route is made public.
 
@@ -94,15 +95,16 @@ PENDING ─▶ UNDER_REVIEW ─▶ AWAITING_QUOTE ─▶ AWAITING_PAYMENT ─▶
 Illegal transitions are rejected; every change is written to `booking_status_history` and the audit log.
 
 ### Service-specific requirements
+
 Each service carries admin-editable field definitions (`bookingFields`) that the server validates. Presets cover janitorial (property type, frequency, schedule), fumigation (property type/size, pest problem), moving (pickup, destination, inventory), logistics (pickup, destination, parcel, delivery requirements), design (consultation, description), errands (task, completion time), waste (type, volume, schedule) and cleaning products (product + quantity lines).
 
 ## Scheduling & double-booking prevention
 
-* **Hours:** business weekly rules; a service may override them; staff have their own working days; blocked dates/holidays can be whole-day or partial, at business/service/staff level. All times are interpreted in the business timezone (`Africa/Lagos`) and stored in UTC.
-* **Slots** are computed on the server: window → slot grid → minus blocks → minus existing bookings (including the service's buffer) → lead-time and max-advance limits. Service `capacity` allows several crews per slot.
-* **Booking creation** runs in one transaction that first takes a Postgres advisory lock for *service + day*, then re-checks the slot against live data. A requested time that is not an offered slot is rejected. Verified by an e2e test firing 8 simultaneous requests at the last slot: exactly one succeeds.
-* **Staff conflicts** are checked per staff member under an advisory lock **and** enforced by a database `EXCLUDE USING gist` constraint on `booking_assignments`, so even a bypassed application check cannot double-book a person.
-* Rescheduling re-validates the new slot (excluding the booking itself) and releases staff assignments, which must be re-made.
+- **Hours:** business weekly rules; a service may override them; staff have their own working days; blocked dates/holidays can be whole-day or partial, at business/service/staff level. All times are interpreted in the business timezone (`Africa/Lagos`) and stored in UTC.
+- **Slots** are computed on the server: window → slot grid → minus blocks → minus existing bookings (including the service's buffer) → lead-time and max-advance limits. Service `capacity` allows several crews per slot.
+- **Booking creation** runs in one transaction that first takes a Postgres advisory lock for _service + day_, then re-checks the slot against live data. A requested time that is not an offered slot is rejected. Verified by an e2e test firing 8 simultaneous requests at the last slot: exactly one succeeds.
+- **Staff conflicts** are checked per staff member under an advisory lock **and** enforced by a database `EXCLUDE USING gist` constraint on `booking_assignments`, so even a bypassed application check cannot double-book a person.
+- Rescheduling re-validates the new slot (excluding the booking itself) and releases staff assignments, which must be re-made.
 
 ## Security
 

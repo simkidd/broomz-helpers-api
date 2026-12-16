@@ -14,9 +14,9 @@ import {
   Sanitize,
 } from '../../../common/decorators/index.js';
 
-export const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{10,128}$/;
+export const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,128}$/;
 export const PASSWORD_MESSAGE =
-  'Password must be 10–128 characters and include at least one letter and one number';
+  'Password must be 8 characters and include at least one letter and one number';
 
 export class LoginDto {
   @ApiProperty({ example: 'admin@example.com' })
