@@ -241,6 +241,10 @@ export class BookingsService {
       throw new NotFoundException(
         'Service not found or not currently available',
       );
+    if (String(service.kind) === 'PRODUCT_ORDER')
+      throw new NotFoundException(
+        'Service not found or not currently available',
+      );
 
     if (!LOCATION_OPTIONAL_KINDS.includes(service.kind) && !dto.addressLine) {
       throw new BadRequestException({

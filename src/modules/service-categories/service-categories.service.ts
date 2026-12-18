@@ -21,7 +21,10 @@ export class ServiceCategoriesService {
 
   listPublic() {
     return this.prisma.serviceCategory.findMany({
-      where: { isActive: true },
+      where: {
+        isActive: true,
+        services: { some: { isActive: true } },
+      },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
       include: {
         _count: { select: { services: { where: { isActive: true } } } },
@@ -73,10 +76,13 @@ export class ServiceCategoriesService {
   }
 
   async remove(id: string, ctx: RequestContext) {
-    const used = await this.prisma.service.count({ where: { categoryId: id } });
-    if (used > 0)
+    const [serviceCount, productCount] = await Promise.all([
+      this.prisma.service.count({ where: { categoryId: id } }),
+      this.prisma.product.count({ where: { categoryId: id } }),
+    ]);
+    if (serviceCount > 0 || productCount > 0)
       throw new ConflictException(
-        'Category still has services. Deactivate it instead, or move/delete its services first.',
+        'Category still has services or products. Deactivate it instead, or move/delete its contents first.',
       );
     await this.prisma.serviceCategory.delete({ where: { id } });
     await this.audit.log(ctx, {

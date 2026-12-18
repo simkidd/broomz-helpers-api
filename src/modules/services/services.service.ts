@@ -98,7 +98,8 @@ export class ServicesService {
       where: { slug, isActive: true, category: { isActive: true } },
       include: publicInclude,
     });
-    if (!s) throw new NotFoundException('Service not found');
+    if (!s || String(s.kind) === 'PRODUCT_ORDER')
+      throw new NotFoundException('Service not found');
     return s;
   }
 
