@@ -1,4 +1,11 @@
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { Prisma } from '../../generated/prisma/client.js';
 
@@ -46,7 +53,8 @@ export class AllExceptionsFilter implements ExceptionFilter {
         case 'P2003':
           status = HttpStatus.CONFLICT;
           error = 'Conflict';
-          message = 'This record is referenced by other data or references a record that does not exist';
+          message =
+            'This record is referenced by other data or references a record that does not exist';
           break;
         default:
           this.logger.error(`Prisma ${exception.code}: ${exception.message}`);
@@ -56,10 +64,15 @@ export class AllExceptionsFilter implements ExceptionFilter {
       error = 'Payload Too Large';
       message = 'Request body is too large';
     } else {
-      this.logger.error(exception instanceof Error ? (exception.stack ?? exception.message) : String(exception));
+      this.logger.error(
+        exception instanceof Error
+          ? (exception.stack ?? exception.message)
+          : String(exception),
+      );
     }
 
-    if (status >= 500 && error === 'Internal Server Error') message = 'Internal server error';
+    if (status >= 500 && error === 'Internal Server Error')
+      message = 'Internal server error';
 
     res.status(status).json({
       statusCode: status,
@@ -79,5 +92,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
 }
 
 function isEntityTooLarge(e: unknown): boolean {
-  return typeof e === 'object' && e !== null && (e as { type?: string }).type === 'entity.too.large';
+  return (
+    typeof e === 'object' &&
+    e !== null &&
+    (e as { type?: string }).type === 'entity.too.large'
+  );
 }

@@ -16,13 +16,25 @@ export function tzOffsetMinutes(at: Date, timeZone: string): number {
     second: '2-digit',
   });
   const p: Record<string, number> = {};
-  for (const part of dtf.formatToParts(at)) if (part.type !== 'literal') p[part.type] = Number(part.value);
-  const asUtc = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+  for (const part of dtf.formatToParts(at))
+    if (part.type !== 'literal') p[part.type] = Number(part.value);
+  const asUtc = Date.UTC(
+    p.year,
+    p.month - 1,
+    p.day,
+    p.hour,
+    p.minute,
+    p.second,
+  );
   return Math.round((asUtc - Math.floor(at.getTime() / 1000) * 1000) / 60000);
 }
 
 /** Convert a wall-clock date + "HH:mm" in `timeZone` to a UTC Date. */
-export function zonedTimeToUtc(date: string, time: string, timeZone: string): Date {
+export function zonedTimeToUtc(
+  date: string,
+  time: string,
+  timeZone: string,
+): Date {
   const [y, m, d] = date.split('-').map(Number);
   const [hh, mm] = time.split(':').map(Number);
   const guess = Date.UTC(y, m - 1, d, hh, mm);
@@ -33,11 +45,18 @@ export function zonedTimeToUtc(date: string, time: string, timeZone: string): Da
   return new Date(ts);
 }
 
-export function utcToZoned(at: Date, timeZone: string): { date: string; time: string; dayOfWeek: number } {
+export function utcToZoned(
+  at: Date,
+  timeZone: string,
+): { date: string; time: string; dayOfWeek: number } {
   const offset = tzOffsetMinutes(at, timeZone);
   const shifted = new Date(at.getTime() + offset * 60000);
   const iso = shifted.toISOString();
-  return { date: iso.slice(0, 10), time: iso.slice(11, 16), dayOfWeek: shifted.getUTCDay() };
+  return {
+    date: iso.slice(0, 10),
+    time: iso.slice(11, 16),
+    dayOfWeek: shifted.getUTCDay(),
+  };
 }
 
 export const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -72,7 +91,8 @@ export function timeOfMinutes(total: number): string {
 export function monthBounds(date: string): { from: string; to: string } {
   const [y, m] = date.split('-').map(Number);
   const from = `${y}-${String(m).padStart(2, '0')}-01`;
-  const next = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+  const next =
+    m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
   return { from, to: next };
 }
 

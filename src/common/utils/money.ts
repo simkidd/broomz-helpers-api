@@ -9,7 +9,8 @@ export const KOBO_PER_NAIRA = 100;
 
 export function nairaToKobo(naira: string | number): number {
   const str = String(naira).trim();
-  if (!/^\d+(\.\d{1,2})?$/.test(str)) throw new Error(`Invalid naira amount: ${naira}`);
+  if (!/^\d+(\.\d{1,2})?$/.test(str))
+    throw new Error(`Invalid naira amount: ${naira}`);
   const [whole, frac = ''] = str.split('.');
   return Number(whole) * KOBO_PER_NAIRA + Number(frac.padEnd(2, '0'));
 }
@@ -17,7 +18,9 @@ export function nairaToKobo(naira: string | number): number {
 export function koboToNairaString(kobo: number): string {
   const sign = kobo < 0 ? '-' : '';
   const abs = Math.abs(Math.trunc(kobo));
-  const whole = Math.floor(abs / KOBO_PER_NAIRA).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const whole = Math.floor(abs / KOBO_PER_NAIRA)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ',');
   const frac = (abs % KOBO_PER_NAIRA).toString().padStart(2, '0');
   return `${sign}₦${whole}.${frac}`;
 }

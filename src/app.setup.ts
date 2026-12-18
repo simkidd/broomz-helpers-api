@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 import helmet from 'helmet';
 import type { NextFunction, Request, Response } from 'express';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import type { Env } from './config/env.validation.js';
 
 /** Shared by main.ts and the e2e tests so tests exercise the real HTTP pipeline. */
@@ -49,6 +50,7 @@ export function configureApp(
     }),
   );
   app.useGlobalFilters(new AllExceptionsFilter());
+  app.useGlobalInterceptors(new ResponseInterceptor());
   app.enableShutdownHooks();
 
   if (opts.swagger !== false) {
@@ -57,8 +59,9 @@ export function configureApp(
       .setDescription(
         'REST API for Broomz Empire Limited (Broomz Helpers) — bookings, scheduling, payments and administration.\n\n' +
           '**Money:** all amounts are integers in kobo (₦1 = 100 kobo).\n\n' +
+          '**Success:** `{ success, statusCode, message, data, timestamp }`.\n\n' +
           '**Errors:** `{ statusCode, error, message, details?, path, timestamp, requestId }`.\n\n' +
-          '**Pagination:** `?page=&limit=&search=&sortBy=&sortOrder=` → `{ data, meta: { page, limit, total, totalPages, hasNext, hasPrev } }`.',
+          '**Pagination:** `?page=&limit=&search=&sortBy=&sortOrder=` → `data: { data, meta: { page, limit, total, totalPages, hasNext, hasPrev } }` inside the success response.',
       )
       .setVersion('1.0')
       .addBearerAuth()

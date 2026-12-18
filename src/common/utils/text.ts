@@ -3,7 +3,11 @@ const HTML_TAGS = /<\/?[a-z!][^>]*>/gi;
 
 /** Trim, drop control characters and strip HTML tags. Free text is stored and returned as plain text. */
 export function sanitizeText(value: string, maxLength = 5000): string {
-  return value.replace(CONTROL_CHARS, '').replace(HTML_TAGS, '').trim().slice(0, maxLength);
+  return value
+    .replace(CONTROL_CHARS, '')
+    .replace(HTML_TAGS, '')
+    .trim()
+    .slice(0, maxLength);
 }
 
 export function slugify(input: string): string {
@@ -18,7 +22,13 @@ export function slugify(input: string): string {
 }
 
 export function escapeHtml(s: string): string {
-  return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  return s.replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[
+        c
+      ]!,
+  );
 }
 
 /**
