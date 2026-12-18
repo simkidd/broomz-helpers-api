@@ -18,7 +18,6 @@ import {
   MaxLength,
   Min,
   MinLength,
-  ValidateNested,
 } from 'class-validator';
 import { BookingStatus } from '../../../generated/prisma/client.js';
 import {
@@ -27,11 +26,6 @@ import {
   Sanitize,
 } from '../../../common/decorators/index.js';
 import { PaginationQueryDto } from '../../../common/dto/pagination.dto.js';
-
-export class BookingItemInputDto {
-  @ApiProperty() @IsUUID() productId!: string;
-  @ApiProperty({ minimum: 1 }) @IsInt() @Min(1) @Max(1000) quantity!: number;
-}
 
 export class CreateBookingDto {
   @ApiPropertyOptional() @IsOptional() @IsUUID() serviceId?: string;
@@ -103,16 +97,6 @@ export class CreateBookingDto {
   @Sanitize(2000)
   customerNotes?: string;
 
-  @ApiPropertyOptional({
-    type: [BookingItemInputDto],
-    description: 'Cleaning-product order lines',
-  })
-  @IsOptional()
-  @IsArray()
-  @ArrayMaxSize(50)
-  @ValidateNested({ each: true })
-  @Type(() => BookingItemInputDto)
-  items?: BookingItemInputDto[];
 }
 
 export class LookupDto {

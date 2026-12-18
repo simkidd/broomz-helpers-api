@@ -38,7 +38,6 @@ const CATALOGUE: {
   slug: string;
   kind: ServiceKind;
   description: string;
-  scheduling?: boolean;
 }[] = [
   {
     name: 'Janitorial Services',
@@ -60,14 +59,6 @@ const CATALOGUE: {
     kind: ServiceKind.FUMIGATION,
     description:
       'Pest control and fumigation for homes, offices and commercial spaces.',
-  },
-  {
-    name: 'Cleaning Product',
-    slug: 'cleaning-product',
-    kind: ServiceKind.PRODUCT_ORDER,
-    description:
-      'Cleaning products available to order. Choose your products and submit an order request.',
-    scheduling: false,
   },
   {
     name: 'Interior & Exterior Design',
@@ -158,7 +149,7 @@ async function main() {
         sortOrder: i,
         kind: c.kind,
         pricingModel: PricingModel.QUOTATION_REQUIRED, // no prices are invented
-        requiresScheduling: c.scheduling ?? true,
+        requiresScheduling: true,
         bookingFields: BOOKING_FIELD_PRESETS[c.kind] as object[],
       },
     });

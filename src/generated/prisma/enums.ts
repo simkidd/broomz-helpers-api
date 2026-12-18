@@ -43,7 +43,6 @@ export const ServiceKind = {
   JANITORIAL: 'JANITORIAL',
   WASTE_MANAGEMENT: 'WASTE_MANAGEMENT',
   FUMIGATION: 'FUMIGATION',
-  PRODUCT_ORDER: 'PRODUCT_ORDER',
   DESIGN: 'DESIGN',
   MOVING: 'MOVING',
   ERRAND: 'ERRAND',
@@ -119,6 +118,8 @@ export type NotificationChannel = (typeof NotificationChannel)[keyof typeof Noti
 
 export const NotificationType = {
   BOOKING_RECEIVED: 'BOOKING_RECEIVED',
+  PRODUCT_ORDER_RECEIVED: 'PRODUCT_ORDER_RECEIVED',
+  PRODUCT_ORDER_QUOTED: 'PRODUCT_ORDER_QUOTED',
   BOOKING_APPROVED: 'BOOKING_APPROVED',
   BOOKING_REJECTED: 'BOOKING_REJECTED',
   BOOKING_CONFIRMED: 'BOOKING_CONFIRMED',
@@ -153,6 +154,19 @@ export const EnquiryStatus = {
 } as const
 
 export type EnquiryStatus = (typeof EnquiryStatus)[keyof typeof EnquiryStatus]
+
+
+export const ProductOrderStatus = {
+  PENDING: 'PENDING',
+  UNDER_REVIEW: 'UNDER_REVIEW',
+  AWAITING_CUSTOMER: 'AWAITING_CUSTOMER',
+  CONFIRMED: 'CONFIRMED',
+  FULFILLED: 'FULFILLED',
+  CANCELLED: 'CANCELLED',
+  REJECTED: 'REJECTED'
+} as const
+
+export type ProductOrderStatus = (typeof ProductOrderStatus)[keyof typeof ProductOrderStatus]
 
 
 export const WebhookStatus = {

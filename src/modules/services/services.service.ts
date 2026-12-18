@@ -162,8 +162,7 @@ export class ServicesService {
         ...rest,
         kind,
         slug: slug ?? (await this.uniqueSlug(slugify(dto.name))),
-        requiresScheduling:
-          dto.requiresScheduling ?? kind !== ServiceKind.PRODUCT_ORDER,
+        requiresScheduling: dto.requiresScheduling ?? true,
         bookingFields: fields as unknown as Prisma.InputJsonValue,
       },
       include: publicInclude,

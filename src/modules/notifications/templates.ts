@@ -36,9 +36,31 @@ function body(
   type: NotificationType,
 ): { subject: string; intro: string; extra: string[] } {
   const ref = line('Booking reference', c.reference);
+  const orderRef = line('Product order reference', c.reference);
   const svc = line('Service', c.serviceName);
   const when = line('Scheduled for', c.schedule);
   switch (type) {
+    case NotificationType.PRODUCT_ORDER_RECEIVED:
+      return {
+        subject: `We received your product order request ${c.reference}`,
+        intro: `Thank you for choosing ${c.brand}. We have received your product order request. Our team will check availability and contact you to confirm the final price and next steps. No payment has been taken.`,
+        extra: [
+          orderRef,
+          `Track your request: ${c.trackUrl}`,
+          `Call us: ${c.phones.join(' or ')}`,
+        ],
+      };
+    case NotificationType.PRODUCT_ORDER_QUOTED:
+      return {
+        subject: `Your product order request ${c.reference} has been reviewed`,
+        intro: `We have reviewed your product order request. Please review the proposed total below and contact us if you would like to proceed.`,
+        extra: [
+          orderRef,
+          line('Proposed total', money(c.amountKobo)),
+          `Review your request: ${c.trackUrl}`,
+          `Call us: ${c.phones.join(' or ')}`,
+        ],
+      };
     case NotificationType.BOOKING_RECEIVED:
       return {
         subject: `We received your booking ${c.reference}`,

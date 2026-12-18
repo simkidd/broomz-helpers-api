@@ -53,8 +53,12 @@ class DashboardController {
       recentPayments,
       awaitingPayment,
     ] = await Promise.all([
-      this.prisma.booking.groupBy({ by: ['status'], _count: { _all: true } }),
-      this.prisma.booking.count(),
+      this.prisma.booking.groupBy({
+        by: ['status'],
+        where: { legacyProductOrder: false },
+        _count: { _all: true },
+      }),
+      this.prisma.booking.count({ where: { legacyProductOrder: false } }),
       this.prisma.payment.aggregate({
         where: { status: { in: paidStatuses } },
         _sum: { amountKobo: true },
@@ -62,17 +66,20 @@ class DashboardController {
       this.prisma.payment.aggregate({ _sum: { amountRefundedKobo: true } }),
       this.prisma.booking.count({
         where: {
+          legacyProductOrder: false,
           scheduledStart: { gte: dayStart, lt: dayEnd },
           status: { notIn: [BookingStatus.CANCELLED, BookingStatus.REJECTED] },
         },
       }),
       this.prisma.booking.count({
         where: {
+          legacyProductOrder: false,
           scheduledStart: { gte: dayEnd, lt: weekEnd },
           status: { in: [BookingStatus.CONFIRMED, BookingStatus.ASSIGNED] },
         },
       }),
       this.prisma.booking.findMany({
+        where: { legacyProductOrder: false },
         orderBy: { createdAt: 'desc' },
         take: 10,
         select: {
@@ -92,7 +99,10 @@ class DashboardController {
         select: { amountKobo: true, paidAt: true },
       }),
       this.prisma.booking.count({
-        where: { status: BookingStatus.AWAITING_PAYMENT },
+        where: {
+          legacyProductOrder: false,
+          status: BookingStatus.AWAITING_PAYMENT,
+        },
       }),
     ]);
 

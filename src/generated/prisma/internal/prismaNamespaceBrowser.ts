@@ -63,6 +63,8 @@ export const ModelName = {
   ProductImage: 'ProductImage',
   Booking: 'Booking',
   BookingItem: 'BookingItem',
+  ProductOrder: 'ProductOrder',
+  ProductOrderItem: 'ProductOrderItem',
   BookingAssignment: 'BookingAssignment',
   BookingStatusHistory: 'BookingStatusHistory',
   BookingNote: 'BookingNote',
@@ -261,6 +263,7 @@ export const BookingScalarFieldEnum = {
   id: 'id',
   reference: 'reference',
   status: 'status',
+  legacyProductOrder: 'legacyProductOrder',
   serviceId: 'serviceId',
   customerId: 'customerId',
   contactName: 'contactName',
@@ -306,6 +309,42 @@ export const BookingItemScalarFieldEnum = {
 } as const
 
 export type BookingItemScalarFieldEnum = (typeof BookingItemScalarFieldEnum)[keyof typeof BookingItemScalarFieldEnum]
+
+
+export const ProductOrderScalarFieldEnum = {
+  id: 'id',
+  reference: 'reference',
+  status: 'status',
+  customerId: 'customerId',
+  contactName: 'contactName',
+  contactEmail: 'contactEmail',
+  contactPhone: 'contactPhone',
+  deliveryAddress: 'deliveryAddress',
+  deliveryCity: 'deliveryCity',
+  deliveryState: 'deliveryState',
+  deliveryNotes: 'deliveryNotes',
+  customerNotes: 'customerNotes',
+  adminNotes: 'adminNotes',
+  quotedAmountKobo: 'quotedAmountKobo',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductOrderScalarFieldEnum = (typeof ProductOrderScalarFieldEnum)[keyof typeof ProductOrderScalarFieldEnum]
+
+
+export const ProductOrderItemScalarFieldEnum = {
+  id: 'id',
+  productOrderId: 'productOrderId',
+  productId: 'productId',
+  description: 'description',
+  quantity: 'quantity',
+  unitPriceKobo: 'unitPriceKobo',
+  totalKobo: 'totalKobo',
+  createdAt: 'createdAt'
+} as const
+
+export type ProductOrderItemScalarFieldEnum = (typeof ProductOrderItemScalarFieldEnum)[keyof typeof ProductOrderItemScalarFieldEnum]
 
 
 export const BookingAssignmentScalarFieldEnum = {
@@ -449,6 +488,7 @@ export const NotificationScalarFieldEnum = {
   providerMessageId: 'providerMessageId',
   error: 'error',
   bookingId: 'bookingId',
+  productOrderId: 'productOrderId',
   customerId: 'customerId',
   sentAt: 'sentAt',
   createdAt: 'createdAt'

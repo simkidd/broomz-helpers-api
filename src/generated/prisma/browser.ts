@@ -78,6 +78,16 @@ export type Booking = Prisma.BookingModel
  */
 export type BookingItem = Prisma.BookingItemModel
 /**
+ * Model ProductOrder
+ * 
+ */
+export type ProductOrder = Prisma.ProductOrderModel
+/**
+ * Model ProductOrderItem
+ * 
+ */
+export type ProductOrderItem = Prisma.ProductOrderItemModel
+/**
  * Model BookingAssignment
  * 
  */

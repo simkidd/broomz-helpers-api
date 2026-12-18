@@ -392,6 +392,23 @@ export type EnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
 }
 
+export type EnumProductOrderStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProductOrderStatus | Prisma.EnumProductOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ProductOrderStatus[] | Prisma.ListEnumProductOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProductOrderStatus[] | Prisma.ListEnumProductOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProductOrderStatusFilter<$PrismaModel> | $Enums.ProductOrderStatus
+}
+
+export type EnumProductOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProductOrderStatus | Prisma.EnumProductOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ProductOrderStatus[] | Prisma.ListEnumProductOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProductOrderStatus[] | Prisma.ListEnumProductOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProductOrderStatusWithAggregatesFilter<$PrismaModel> | $Enums.ProductOrderStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProductOrderStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProductOrderStatusFilter<$PrismaModel>
+}
+
 export type EnumBookingStatusNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.BookingStatus | Prisma.EnumBookingStatusFieldRefInput<$PrismaModel> | null
   in?: $Enums.BookingStatus[] | Prisma.ListEnumBookingStatusFieldRefInput<$PrismaModel> | null
@@ -971,6 +988,23 @@ export type NestedEnumBookingStatusWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumBookingStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumProductOrderStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProductOrderStatus | Prisma.EnumProductOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ProductOrderStatus[] | Prisma.ListEnumProductOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProductOrderStatus[] | Prisma.ListEnumProductOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProductOrderStatusFilter<$PrismaModel> | $Enums.ProductOrderStatus
+}
+
+export type NestedEnumProductOrderStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ProductOrderStatus | Prisma.EnumProductOrderStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ProductOrderStatus[] | Prisma.ListEnumProductOrderStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ProductOrderStatus[] | Prisma.ListEnumProductOrderStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumProductOrderStatusWithAggregatesFilter<$PrismaModel> | $Enums.ProductOrderStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumProductOrderStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumProductOrderStatusFilter<$PrismaModel>
 }
 
 export type NestedEnumBookingStatusNullableFilter<$PrismaModel = never> = {

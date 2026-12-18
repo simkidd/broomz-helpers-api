@@ -106,9 +106,6 @@ export const BOOKING_FIELD_PRESETS: Record<ServiceKind, BookingField[]> = {
     }),
     f('pestDetails', 'Describe the problem', 'textarea', false),
   ],
-  PRODUCT_ORDER: [
-    f('deliveryPreference', 'Delivery or pick-up preference', 'text', false),
-  ],
   DESIGN: [
     f('designType', 'Type of project', 'select', true, {
       options: [

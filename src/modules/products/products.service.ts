@@ -131,9 +131,11 @@ export class ProductsService {
   }
 
   async remove(id: string, ctx: RequestContext) {
-    const used = await this.prisma.bookingItem.count({
-      where: { productId: id },
-    });
+    const [usedByBooking, usedByProductOrder] = await Promise.all([
+      this.prisma.bookingItem.count({ where: { productId: id } }),
+      this.prisma.productOrderItem.count({ where: { productId: id } }),
+    ]);
+    const used = usedByBooking + usedByProductOrder;
     if (used > 0)
       throw new ConflictException(
         'This product appears in orders. Deactivate it instead of deleting it.',

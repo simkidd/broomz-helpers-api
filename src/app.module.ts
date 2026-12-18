@@ -17,6 +17,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { PaymentsModule } from './modules/payments/payments.module.js';
 import { PaystackModule } from './modules/paystack/paystack.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
+import { ProductOrdersModule } from './modules/product-orders/product-orders.module.js';
 import { RolesModule } from './modules/roles/roles.module.js';
 import { SchedulingModule } from './modules/scheduling/scheduling.module.js';
 import { ServiceCategoriesModule } from './modules/service-categories/service-categories.module.js';
@@ -61,6 +62,7 @@ import { UsersModule } from './modules/users/users.module.js';
     ServiceCategoriesModule,
     ServicesModule,
     ProductsModule,
+    ProductOrdersModule,
     AvailabilityModule,
     SchedulingModule,
     BookingsModule,

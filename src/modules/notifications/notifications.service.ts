@@ -17,6 +17,8 @@ type Channel = 'email' | 'whatsapp';
 /** Which channels each notification goes out on (matches the business requirements). */
 export const CHANNEL_POLICY: Record<NotificationType, Channel[]> = {
   BOOKING_RECEIVED: ['email', 'whatsapp'],
+  PRODUCT_ORDER_RECEIVED: ['email'],
+  PRODUCT_ORDER_QUOTED: ['email'],
   BOOKING_APPROVED: ['email'],
   BOOKING_REJECTED: ['email'],
   BOOKING_CONFIRMED: ['whatsapp'],
@@ -196,6 +198,83 @@ export class NotificationsService {
     }
   }
 
+  async notifyProductOrderReceived(order: {
+    id: string;
+    reference: string;
+    customerId: string;
+    contactName: string;
+    contactEmail: string | null;
+  }): Promise<void> {
+    if (!order.contactEmail) return;
+    try {
+      const s = await this.settings.get();
+      const trackUrl = `${this.frontendUrl}/product-orders/track`;
+      const rendered = render(NotificationType.PRODUCT_ORDER_RECEIVED, {
+        brand: s.brandName,
+        business: s.businessName,
+        tagline: s.tagline,
+        customerName: order.contactName,
+        reference: order.reference,
+        serviceName: 'Cleaning products',
+        trackUrl,
+        phones: s.phones,
+      });
+      await this.deliver({
+        type: NotificationType.PRODUCT_ORDER_RECEIVED,
+        channel: NotificationChannel.EMAIL,
+        recipient: order.contactEmail,
+        subject: rendered.subject,
+        body: rendered.text,
+        html: rendered.html,
+        productOrderId: order.id,
+        customerId: order.customerId,
+      });
+    } catch (err) {
+      this.logger.error(
+        `notifyProductOrderReceived(${order.id}) failed: ${(err as Error).message}`,
+      );
+    }
+  }
+
+  async notifyProductOrderQuoted(order: {
+    id: string;
+    reference: string;
+    customerId: string;
+    contactName: string;
+    contactEmail: string | null;
+    quotedAmountKobo: number;
+  }): Promise<void> {
+    if (!order.contactEmail) return;
+    try {
+      const s = await this.settings.get();
+      const rendered = render(NotificationType.PRODUCT_ORDER_QUOTED, {
+        brand: s.brandName,
+        business: s.businessName,
+        tagline: s.tagline,
+        customerName: order.contactName,
+        reference: order.reference,
+        serviceName: 'Cleaning products',
+        trackUrl: `${this.frontendUrl}/product-orders/track`,
+        amountKobo: order.quotedAmountKobo,
+        phones: s.phones,
+      });
+      await this.deliver({
+        type: NotificationType.PRODUCT_ORDER_QUOTED,
+        channel: NotificationChannel.EMAIL,
+        recipient: order.contactEmail,
+        subject: rendered.subject,
+        body: rendered.text,
+        html: rendered.html,
+        productOrderId: order.id,
+        customerId: order.customerId,
+      });
+    } catch (err) {
+      this.logger.error(
+        `notifyProductOrderQuoted(${order.id}) failed: ${(err as Error).message}`,
+      );
+    }
+  }
+
   /** Re-attempt a FAILED or SKIPPED notification (e.g. after configuring a provider). */
   async retry(id: string) {
     const n = await this.prisma.notification.findUniqueOrThrow({
@@ -233,6 +312,7 @@ export class NotificationsService {
     body: string;
     html?: string;
     bookingId?: string;
+    productOrderId?: string;
     customerId?: string;
     params?: string[];
     sendBody?: string;
@@ -245,6 +325,7 @@ export class NotificationsService {
         subject: p.subject,
         body: p.body,
         bookingId: p.bookingId,
+        productOrderId: p.productOrderId,
         customerId: p.customerId,
         status: NotificationStatus.QUEUED,
       },

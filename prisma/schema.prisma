@@ -41,7 +41,6 @@ enum ServiceKind {
   JANITORIAL
   WASTE_MANAGEMENT
   FUMIGATION
-  PRODUCT_ORDER
   DESIGN
   MOVING
   ERRAND
@@ -96,6 +95,8 @@ enum NotificationChannel {
 
 enum NotificationType {
   BOOKING_RECEIVED
+  PRODUCT_ORDER_RECEIVED
+  PRODUCT_ORDER_QUOTED
   BOOKING_APPROVED
   BOOKING_REJECTED
   BOOKING_CONFIRMED
@@ -121,6 +122,16 @@ enum EnquiryStatus {
   IN_PROGRESS
   RESOLVED
   CLOSED
+}
+
+enum ProductOrderStatus {
+  PENDING
+  UNDER_REVIEW
+  AWAITING_CUSTOMER
+  CONFIRMED
+  FULFILLED
+  CANCELLED
+  REJECTED
 }
 
 enum WebhookStatus {
@@ -157,16 +168,16 @@ model User {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
-  staffProfile StaffProfile?
-  customer     Customer?
-  refreshTokens      RefreshToken[]
-  passwordResets     PasswordResetToken[]
-  bookingNotes       BookingNote[]
-  statusChanges      BookingStatusHistory[]
-  assignmentsMade    BookingAssignment[]    @relation("AssignedBy")
-  assignedEnquiries  Enquiry[]
-  refundsCreated     Refund[]
-  auditLogs          AuditLog[]
+  staffProfile      StaffProfile?
+  customer          Customer?
+  refreshTokens     RefreshToken[]
+  passwordResets    PasswordResetToken[]
+  bookingNotes      BookingNote[]
+  statusChanges     BookingStatusHistory[]
+  assignmentsMade   BookingAssignment[]    @relation("AssignedBy")
+  assignedEnquiries Enquiry[]
+  refundsCreated    Refund[]
+  auditLogs         AuditLog[]
 
   @@index([roleId])
   @@index([isActive])
@@ -206,20 +217,21 @@ model PasswordResetToken {
 }
 
 model Customer {
-  id          String   @id @default(uuid()) @db.Uuid
-  userId      String?  @unique @db.Uuid
-  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
-  fullName    String
-  email       String?
-  phone       String
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String?  @unique @db.Uuid
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  fullName      String
+  email         String?
+  phone         String
   whatsappPhone String?
-  notes       String?
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  notes         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
-  bookings       Booking[]
-  enquiries      Enquiry[]
-  notifications  Notification[]
+  bookings      Booking[]
+  productOrders ProductOrder[]
+  enquiries     Enquiry[]
+  notifications Notification[]
 
   @@index([email])
   @@index([phone])
@@ -239,7 +251,7 @@ model StaffProfile {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  assignments      BookingAssignment[]
+  assignments       BookingAssignment[]
   availabilityRules AvailabilityRule[]
   blockedDates      BlockedDate[]
 
@@ -268,17 +280,17 @@ model ServiceCategory {
 }
 
 model Service {
-  id         String          @id @default(uuid()) @db.Uuid
-  categoryId String          @db.Uuid
-  category   ServiceCategory @relation(fields: [categoryId], references: [id])
-  name       String
-  slug       String          @unique
-  summary    String?
+  id          String          @id @default(uuid()) @db.Uuid
+  categoryId  String          @db.Uuid
+  category    ServiceCategory @relation(fields: [categoryId], references: [id])
+  name        String
+  slug        String          @unique
+  summary     String?
   description String
-  imageUrl   String?
-  benefits   String[]
-  isActive   Boolean         @default(true)
-  sortOrder  Int             @default(0)
+  imageUrl    String?
+  benefits    String[]
+  isActive    Boolean         @default(true)
+  sortOrder   Int             @default(0)
 
   kind          ServiceKind  @default(GENERAL)
   pricingModel  PricingModel @default(QUOTATION_REQUIRED)
@@ -287,13 +299,13 @@ model Service {
   depositValue  Int? // kobo when FIXED_AMOUNT, basis points (1% = 100) when PERCENTAGE
 
   // Scheduling
-  requiresScheduling      Boolean @default(true)
+  requiresScheduling       Boolean @default(true)
   estimatedDurationMinutes Int?
-  slotDurationMinutes     Int? // overrides estimated duration / business default
-  bufferMinutes           Int? // overrides business default buffer
-  capacity                Int     @default(1) // concurrent bookings allowed for the same slot
-  minNoticeHours          Int? // overrides business default
-  maxAdvanceDays          Int? // overrides business default
+  slotDurationMinutes      Int? // overrides estimated duration / business default
+  bufferMinutes            Int? // overrides business default buffer
+  capacity                 Int     @default(1) // concurrent bookings allowed for the same slot
+  minNoticeHours           Int? // overrides business default
+  maxAdvanceDays           Int? // overrides business default
 
   // Admin-configurable booking requirement fields (validated against on booking)
   bookingFields Json @default("[]")
@@ -311,24 +323,25 @@ model Service {
 }
 
 model Product {
-  id          String   @id @default(uuid()) @db.Uuid
-  categoryId  String?  @db.Uuid
-  category    ServiceCategory? @relation(fields: [categoryId], references: [id])
-  name        String
-  slug        String   @unique
-  sku         String?  @unique
-  description String
-  unit        String? // e.g. "litre", "pack"
-  priceKobo   Int? // optional; admin configured
-  minOrderQuantity Int @default(1)
-  inStock     Boolean  @default(true)
-  isActive    Boolean  @default(true)
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id               String           @id @default(uuid()) @db.Uuid
+  categoryId       String?          @db.Uuid
+  category         ServiceCategory? @relation(fields: [categoryId], references: [id])
+  name             String
+  slug             String           @unique
+  sku              String?          @unique
+  description      String
+  unit             String? // e.g. "litre", "pack"
+  priceKobo        Int? // optional; admin configured
+  minOrderQuantity Int              @default(1)
+  inStock          Boolean          @default(true)
+  isActive         Boolean          @default(true)
+  sortOrder        Int              @default(0)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
 
-  images ProductImage[]
-  items  BookingItem[]
+  images     ProductImage[]
+  items      BookingItem[]
+  orderItems ProductOrderItem[]
 
   @@index([isActive, sortOrder])
   @@index([categoryId])
@@ -351,9 +364,10 @@ model ProductImage {
 // ───────────────────────── Bookings ─────────────────────────
 
 model Booking {
-  id        String        @id @default(uuid()) @db.Uuid
-  reference String        @unique
-  status    BookingStatus @default(PENDING)
+  id                 String        @id @default(uuid()) @db.Uuid
+  reference          String        @unique
+  status             BookingStatus @default(PENDING)
+  legacyProductOrder Boolean       @default(false)
 
   serviceId  String   @db.Uuid
   service    Service  @relation(fields: [serviceId], references: [id])
@@ -366,9 +380,9 @@ model Booking {
   contactPhone String
 
   // Location
-  addressLine String?
-  city        String?
-  state       String?
+  addressLine   String?
+  city          String?
+  state         String?
   locationNotes String?
 
   // Schedule (UTC). blockedUntil = scheduledEnd + buffer; it is what other bookings conflict with.
@@ -377,7 +391,7 @@ model Booking {
   blockedUntil   DateTime?
 
   // Service-specific answers, validated against Service.bookingFields
-  details       Json     @default("{}")
+  details       Json    @default("{}")
   customerNotes String?
 
   // Commercials (kobo)
@@ -398,11 +412,11 @@ model Booking {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  items       BookingItem[]
-  assignments BookingAssignment[]
-  history     BookingStatusHistory[]
-  notes       BookingNote[]
-  payments    Payment[]
+  items         BookingItem[]
+  assignments   BookingAssignment[]
+  history       BookingStatusHistory[]
+  notes         BookingNote[]
+  payments      Payment[]
   notifications Notification[]
 
   @@index([status])
@@ -416,20 +430,69 @@ model Booking {
 }
 
 model BookingItem {
-  id             String   @id @default(uuid()) @db.Uuid
-  bookingId      String   @db.Uuid
-  booking        Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  productId      String?  @db.Uuid
-  product        Product? @relation(fields: [productId], references: [id])
-  description    String
-  quantity       Int      @default(1)
-  unitPriceKobo  Int?
-  totalKobo      Int?
-  createdAt      DateTime @default(now())
+  id            String   @id @default(uuid()) @db.Uuid
+  bookingId     String   @db.Uuid
+  booking       Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  productId     String?  @db.Uuid
+  product       Product? @relation(fields: [productId], references: [id])
+  description   String
+  quantity      Int      @default(1)
+  unitPriceKobo Int?
+  totalKobo     Int?
+  createdAt     DateTime @default(now())
 
   @@index([bookingId])
   @@index([productId])
   @@map("booking_items")
+}
+
+model ProductOrder {
+  id        String             @id @default(uuid()) @db.Uuid
+  reference String             @unique
+  status    ProductOrderStatus @default(PENDING)
+
+  customerId String   @db.Uuid
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  contactName      String
+  contactEmail     String?
+  contactPhone     String
+  deliveryAddress  String?
+  deliveryCity     String?
+  deliveryState    String?
+  deliveryNotes    String?
+  customerNotes    String?
+  adminNotes       String?
+  quotedAmountKobo Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items         ProductOrderItem[]
+  notifications Notification[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+  @@index([contactPhone])
+  @@index([contactEmail])
+  @@map("product_orders")
+}
+
+model ProductOrderItem {
+  id             String       @id @default(uuid()) @db.Uuid
+  productOrderId String       @db.Uuid
+  productOrder   ProductOrder @relation(fields: [productOrderId], references: [id], onDelete: Cascade)
+  productId      String?      @db.Uuid
+  product        Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+  description    String
+  quantity       Int
+  unitPriceKobo  Int?
+  totalKobo      Int?
+  createdAt      DateTime     @default(now())
+
+  @@index([productOrderId])
+  @@index([productId])
+  @@map("product_order_items")
 }
 
 model BookingAssignment {
@@ -525,27 +588,27 @@ model BlockedDate {
 // ───────────────────────── Payments ─────────────────────────
 
 model Payment {
-  id          String        @id @default(uuid()) @db.Uuid
-  bookingId   String        @db.Uuid
-  booking     Booking       @relation(fields: [bookingId], references: [id])
-  reference   String        @unique // our reference, sent to Paystack
-  type        PaymentType
-  status      PaymentStatus @default(PENDING)
-  amountKobo  Int
-  currency    String        @default("NGN")
-  provider    String        @default("PAYSTACK")
-  customerEmail String
-  authorizationUrl String?
-  accessCode  String?
-  paystackTransactionId String? @unique
-  channel     String?
-  gatewayResponse String?
-  paidAt      DateTime?
-  verifiedAt  DateTime?
-  amountRefundedKobo Int    @default(0)
-  metadata    Json?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id                    String        @id @default(uuid()) @db.Uuid
+  bookingId             String        @db.Uuid
+  booking               Booking       @relation(fields: [bookingId], references: [id])
+  reference             String        @unique // our reference, sent to Paystack
+  type                  PaymentType
+  status                PaymentStatus @default(PENDING)
+  amountKobo            Int
+  currency              String        @default("NGN")
+  provider              String        @default("PAYSTACK")
+  customerEmail         String
+  authorizationUrl      String?
+  accessCode            String?
+  paystackTransactionId String?       @unique
+  channel               String?
+  gatewayResponse       String?
+  paidAt                DateTime?
+  verifiedAt            DateTime?
+  amountRefundedKobo    Int           @default(0)
+  metadata              Json?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
 
   refunds Refund[]
 
@@ -555,19 +618,19 @@ model Payment {
 }
 
 model Refund {
-  id          String       @id @default(uuid()) @db.Uuid
-  paymentId   String       @db.Uuid
-  payment     Payment      @relation(fields: [paymentId], references: [id])
-  amountKobo  Int
-  reason      String?
-  status      RefundStatus @default(PENDING)
-  paystackRefundId String? @unique
-  failureReason String?
-  createdById String?      @db.Uuid
-  createdBy   User?        @relation(fields: [createdById], references: [id])
-  processedAt DateTime?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id               String       @id @default(uuid()) @db.Uuid
+  paymentId        String       @db.Uuid
+  payment          Payment      @relation(fields: [paymentId], references: [id])
+  amountKobo       Int
+  reason           String?
+  status           RefundStatus @default(PENDING)
+  paystackRefundId String?      @unique
+  failureReason    String?
+  createdById      String?      @db.Uuid
+  createdBy        User?        @relation(fields: [createdById], references: [id])
+  processedAt      DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
 
   @@index([paymentId])
   @@map("refunds")
@@ -592,22 +655,24 @@ model WebhookEvent {
 // ───────────────────────── Comms & operations ─────────────────────────
 
 model Notification {
-  id          String              @id @default(uuid()) @db.Uuid
-  channel     NotificationChannel
-  type        NotificationType
-  status      NotificationStatus  @default(QUEUED)
-  recipient   String
-  subject     String?
-  body        String
-  provider    String?
+  id                String              @id @default(uuid()) @db.Uuid
+  channel           NotificationChannel
+  type              NotificationType
+  status            NotificationStatus  @default(QUEUED)
+  recipient         String
+  subject           String?
+  body              String
+  provider          String?
   providerMessageId String?
-  error       String?
-  bookingId   String?             @db.Uuid
-  booking     Booking?            @relation(fields: [bookingId], references: [id], onDelete: SetNull)
-  customerId  String?             @db.Uuid
-  customer    Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
-  sentAt      DateTime?
-  createdAt   DateTime            @default(now())
+  error             String?
+  bookingId         String?             @db.Uuid
+  booking           Booking?            @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+  productOrderId    String?             @db.Uuid
+  productOrder      ProductOrder?       @relation(fields: [productOrderId], references: [id], onDelete: SetNull)
+  customerId        String?             @db.Uuid
+  customer          Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  sentAt            DateTime?
+  createdAt         DateTime            @default(now())
 
   @@index([bookingId])
   @@index([status, createdAt])
@@ -616,22 +681,22 @@ model Notification {
 }
 
 model Enquiry {
-  id          String          @id @default(uuid()) @db.Uuid
-  name        String
-  email       String?
-  phone       String
-  categoryId  String?         @db.Uuid
-  category    ServiceCategory? @relation(fields: [categoryId], references: [id])
-  customerId  String?         @db.Uuid
-  customer    Customer?       @relation(fields: [customerId], references: [id])
-  subject     String?
-  message     String
-  status      EnquiryStatus   @default(NEW)
-  assignedToId String?        @db.Uuid
-  assignedTo  User?           @relation(fields: [assignedToId], references: [id])
-  adminNotes  String?
-  createdAt   DateTime        @default(now())
-  updatedAt   DateTime        @updatedAt
+  id           String           @id @default(uuid()) @db.Uuid
+  name         String
+  email        String?
+  phone        String
+  categoryId   String?          @db.Uuid
+  category     ServiceCategory? @relation(fields: [categoryId], references: [id])
+  customerId   String?          @db.Uuid
+  customer     Customer?        @relation(fields: [customerId], references: [id])
+  subject      String?
+  message      String
+  status       EnquiryStatus    @default(NEW)
+  assignedToId String?          @db.Uuid
+  assignedTo   User?            @relation(fields: [assignedToId], references: [id])
+  adminNotes   String?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
   @@index([status, createdAt])
   @@index([categoryId])
@@ -639,27 +704,27 @@ model Enquiry {
 }
 
 model BusinessSettings {
-  id        String   @id @default(uuid()) @db.Uuid
-  key       String   @unique @default("default")
-  businessName String @default("Broomz Empire Limited")
-  brandName    String @default("Broomz Helpers")
-  tagline      String @default("Protecting Spaces. Protecting Lives.")
-  phones       String[]
-  instagramHandle String?
-  tiktokHandle    String?
+  id                   String   @id @default(uuid()) @db.Uuid
+  key                  String   @unique @default("default")
+  businessName         String   @default("Broomz Empire Limited")
+  brandName            String   @default("Broomz Helpers")
+  tagline              String   @default("Protecting Spaces. Protecting Lives.")
+  phones               String[]
+  instagramHandle      String?
+  tiktokHandle         String?
   // Deliberately nullable: never invent these. Admins fill them in.
-  contactEmail    String?
-  address         String?
-  whatsappNumber  String? // only set once confirmed WhatsApp-enabled
-  timezone        String @default("Africa/Lagos")
-  currency        String @default("NGN")
-  defaultSlotMinutes   Int @default(120)
-  defaultBufferMinutes Int @default(30)
-  minNoticeHours       Int @default(24)
-  maxAdvanceDays       Int @default(90)
-  reminderHoursBefore  Int @default(24)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  contactEmail         String?
+  address              String?
+  whatsappNumber       String? // only set once confirmed WhatsApp-enabled
+  timezone             String   @default("Africa/Lagos")
+  currency             String   @default("NGN")
+  defaultSlotMinutes   Int      @default(120)
+  defaultBufferMinutes Int      @default(30)
+  minNoticeHours       Int      @default(24)
+  maxAdvanceDays       Int      @default(90)
+  reminderHoursBefore  Int      @default(24)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   @@map("business_settings")
 }

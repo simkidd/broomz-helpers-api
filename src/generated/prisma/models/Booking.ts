@@ -46,6 +46,7 @@ export type BookingMinAggregateOutputType = {
   id: string | null
   reference: string | null
   status: $Enums.BookingStatus | null
+  legacyProductOrder: boolean | null
   serviceId: string | null
   customerId: string | null
   contactName: string | null
@@ -79,6 +80,7 @@ export type BookingMaxAggregateOutputType = {
   id: string | null
   reference: string | null
   status: $Enums.BookingStatus | null
+  legacyProductOrder: boolean | null
   serviceId: string | null
   customerId: string | null
   contactName: string | null
@@ -112,6 +114,7 @@ export type BookingCountAggregateOutputType = {
   id: number
   reference: number
   status: number
+  legacyProductOrder: number
   serviceId: number
   customerId: number
   contactName: number
@@ -164,6 +167,7 @@ export type BookingMinAggregateInputType = {
   id?: true
   reference?: true
   status?: true
+  legacyProductOrder?: true
   serviceId?: true
   customerId?: true
   contactName?: true
@@ -197,6 +201,7 @@ export type BookingMaxAggregateInputType = {
   id?: true
   reference?: true
   status?: true
+  legacyProductOrder?: true
   serviceId?: true
   customerId?: true
   contactName?: true
@@ -230,6 +235,7 @@ export type BookingCountAggregateInputType = {
   id?: true
   reference?: true
   status?: true
+  legacyProductOrder?: true
   serviceId?: true
   customerId?: true
   contactName?: true
@@ -351,6 +357,7 @@ export type BookingGroupByOutputType = {
   id: string
   reference: string
   status: $Enums.BookingStatus
+  legacyProductOrder: boolean
   serviceId: string
   customerId: string
   contactName: string
@@ -408,6 +415,7 @@ export type BookingWhereInput = {
   id?: Prisma.UuidFilter<"Booking"> | string
   reference?: Prisma.StringFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFilter<"Booking"> | boolean
   serviceId?: Prisma.UuidFilter<"Booking"> | string
   customerId?: Prisma.UuidFilter<"Booking"> | string
   contactName?: Prisma.StringFilter<"Booking"> | string
@@ -450,6 +458,7 @@ export type BookingOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  legacyProductOrder?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
@@ -495,6 +504,7 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.BookingWhereInput[]
   NOT?: Prisma.BookingWhereInput | Prisma.BookingWhereInput[]
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFilter<"Booking"> | boolean
   serviceId?: Prisma.UuidFilter<"Booking"> | string
   customerId?: Prisma.UuidFilter<"Booking"> | string
   contactName?: Prisma.StringFilter<"Booking"> | string
@@ -537,6 +547,7 @@ export type BookingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  legacyProductOrder?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
@@ -579,6 +590,7 @@ export type BookingScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Booking"> | string
   reference?: Prisma.StringWithAggregatesFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolWithAggregatesFilter<"Booking"> | boolean
   serviceId?: Prisma.UuidWithAggregatesFilter<"Booking"> | string
   customerId?: Prisma.UuidWithAggregatesFilter<"Booking"> | string
   contactName?: Prisma.StringWithAggregatesFilter<"Booking"> | string
@@ -613,6 +625,7 @@ export type BookingCreateInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   contactName: string
   contactEmail?: string | null
   contactPhone: string
@@ -653,6 +666,7 @@ export type BookingUncheckedCreateInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   customerId: string
   contactName: string
@@ -693,6 +707,7 @@ export type BookingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -733,6 +748,7 @@ export type BookingUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -773,6 +789,7 @@ export type BookingCreateManyInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   customerId: string
   contactName: string
@@ -807,6 +824,7 @@ export type BookingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -839,6 +857,7 @@ export type BookingUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -883,6 +902,7 @@ export type BookingCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  legacyProductOrder?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
@@ -925,6 +945,7 @@ export type BookingMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  legacyProductOrder?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
@@ -958,6 +979,7 @@ export type BookingMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reference?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  legacyProductOrder?: Prisma.SortOrder
   serviceId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   contactName?: Prisma.SortOrder
@@ -1183,6 +1205,7 @@ export type BookingCreateWithoutCustomerInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   contactName: string
   contactEmail?: string | null
   contactPhone: string
@@ -1222,6 +1245,7 @@ export type BookingUncheckedCreateWithoutCustomerInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   contactName: string
   contactEmail?: string | null
@@ -1290,6 +1314,7 @@ export type BookingScalarWhereInput = {
   id?: Prisma.UuidFilter<"Booking"> | string
   reference?: Prisma.StringFilter<"Booking"> | string
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFilter<"Booking"> | boolean
   serviceId?: Prisma.UuidFilter<"Booking"> | string
   customerId?: Prisma.UuidFilter<"Booking"> | string
   contactName?: Prisma.StringFilter<"Booking"> | string
@@ -1324,6 +1349,7 @@ export type BookingCreateWithoutServiceInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   contactName: string
   contactEmail?: string | null
   contactPhone: string
@@ -1363,6 +1389,7 @@ export type BookingUncheckedCreateWithoutServiceInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   customerId: string
   contactName: string
   contactEmail?: string | null
@@ -1428,6 +1455,7 @@ export type BookingCreateWithoutItemsInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   contactName: string
   contactEmail?: string | null
   contactPhone: string
@@ -1467,6 +1495,7 @@ export type BookingUncheckedCreateWithoutItemsInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   customerId: string
   contactName: string
@@ -1522,6 +1551,7 @@ export type BookingUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1561,6 +1591,7 @@ export type BookingUncheckedUpdateWithoutItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1600,6 +1631,7 @@ export type BookingCreateWithoutAssignmentsInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   contactName: string
   contactEmail?: string | null
   contactPhone: string
@@ -1639,6 +1671,7 @@ export type BookingUncheckedCreateWithoutAssignmentsInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   customerId: string
   contactName: string
@@ -1694,6 +1727,7 @@ export type BookingUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1733,6 +1767,7 @@ export type BookingUncheckedUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1772,6 +1807,7 @@ export type BookingCreateWithoutHistoryInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   contactName: string
   contactEmail?: string | null
   contactPhone: string
@@ -1811,6 +1847,7 @@ export type BookingUncheckedCreateWithoutHistoryInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   customerId: string
   contactName: string
@@ -1866,6 +1903,7 @@ export type BookingUpdateWithoutHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1905,6 +1943,7 @@ export type BookingUncheckedUpdateWithoutHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1944,6 +1983,7 @@ export type BookingCreateWithoutNotesInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   contactName: string
   contactEmail?: string | null
   contactPhone: string
@@ -1983,6 +2023,7 @@ export type BookingUncheckedCreateWithoutNotesInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   customerId: string
   contactName: string
@@ -2038,6 +2079,7 @@ export type BookingUpdateWithoutNotesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2077,6 +2119,7 @@ export type BookingUncheckedUpdateWithoutNotesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2116,6 +2159,7 @@ export type BookingCreateWithoutPaymentsInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   contactName: string
   contactEmail?: string | null
   contactPhone: string
@@ -2155,6 +2199,7 @@ export type BookingUncheckedCreateWithoutPaymentsInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   customerId: string
   contactName: string
@@ -2210,6 +2255,7 @@ export type BookingUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2249,6 +2295,7 @@ export type BookingUncheckedUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2288,6 +2335,7 @@ export type BookingCreateWithoutNotificationsInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   contactName: string
   contactEmail?: string | null
   contactPhone: string
@@ -2327,6 +2375,7 @@ export type BookingUncheckedCreateWithoutNotificationsInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   customerId: string
   contactName: string
@@ -2382,6 +2431,7 @@ export type BookingUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2421,6 +2471,7 @@ export type BookingUncheckedUpdateWithoutNotificationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2460,6 +2511,7 @@ export type BookingCreateManyCustomerInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   serviceId: string
   contactName: string
   contactEmail?: string | null
@@ -2493,6 +2545,7 @@ export type BookingUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2532,6 +2585,7 @@ export type BookingUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2571,6 +2625,7 @@ export type BookingUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   serviceId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2604,6 +2659,7 @@ export type BookingCreateManyServiceInput = {
   id?: string
   reference: string
   status?: $Enums.BookingStatus
+  legacyProductOrder?: boolean
   customerId: string
   contactName: string
   contactEmail?: string | null
@@ -2637,6 +2693,7 @@ export type BookingUpdateWithoutServiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2676,6 +2733,7 @@ export type BookingUncheckedUpdateWithoutServiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2715,6 +2773,7 @@ export type BookingUncheckedUpdateManyWithoutServiceInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reference?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  legacyProductOrder?: Prisma.BoolFieldUpdateOperationsInput | boolean
   customerId?: Prisma.StringFieldUpdateOperationsInput | string
   contactName?: Prisma.StringFieldUpdateOperationsInput | string
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2824,6 +2883,7 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   id?: boolean
   reference?: boolean
   status?: boolean
+  legacyProductOrder?: boolean
   serviceId?: boolean
   customerId?: boolean
   contactName?: boolean
@@ -2867,6 +2927,7 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   reference?: boolean
   status?: boolean
+  legacyProductOrder?: boolean
   serviceId?: boolean
   customerId?: boolean
   contactName?: boolean
@@ -2903,6 +2964,7 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   id?: boolean
   reference?: boolean
   status?: boolean
+  legacyProductOrder?: boolean
   serviceId?: boolean
   customerId?: boolean
   contactName?: boolean
@@ -2939,6 +3001,7 @@ export type BookingSelectScalar = {
   id?: boolean
   reference?: boolean
   status?: boolean
+  legacyProductOrder?: boolean
   serviceId?: boolean
   customerId?: boolean
   contactName?: boolean
@@ -2969,7 +3032,7 @@ export type BookingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reference" | "status" | "serviceId" | "customerId" | "contactName" | "contactEmail" | "contactPhone" | "addressLine" | "city" | "state" | "locationNotes" | "scheduledStart" | "scheduledEnd" | "blockedUntil" | "details" | "customerNotes" | "currency" | "quotedAmountKobo" | "depositRequiredKobo" | "amountPaidKobo" | "amountRefundedKobo" | "rejectionReason" | "cancellationReason" | "cancelledBy" | "rescheduleCount" | "reminderSentAt" | "confirmedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reference" | "status" | "legacyProductOrder" | "serviceId" | "customerId" | "contactName" | "contactEmail" | "contactPhone" | "addressLine" | "city" | "state" | "locationNotes" | "scheduledStart" | "scheduledEnd" | "blockedUntil" | "details" | "customerNotes" | "currency" | "quotedAmountKobo" | "depositRequiredKobo" | "amountPaidKobo" | "amountRefundedKobo" | "rejectionReason" | "cancellationReason" | "cancelledBy" | "rescheduleCount" | "reminderSentAt" | "confirmedAt" | "completedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   service?: boolean | Prisma.ServiceDefaultArgs<ExtArgs>
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
@@ -3006,6 +3069,7 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     id: string
     reference: string
     status: $Enums.BookingStatus
+    legacyProductOrder: boolean
     serviceId: string
     customerId: string
     contactName: string
@@ -3468,6 +3532,7 @@ export interface BookingFieldRefs {
   readonly id: Prisma.FieldRef<"Booking", 'String'>
   readonly reference: Prisma.FieldRef<"Booking", 'String'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>
+  readonly legacyProductOrder: Prisma.FieldRef<"Booking", 'Boolean'>
   readonly serviceId: Prisma.FieldRef<"Booking", 'String'>
   readonly customerId: Prisma.FieldRef<"Booking", 'String'>
   readonly contactName: Prisma.FieldRef<"Booking", 'String'>

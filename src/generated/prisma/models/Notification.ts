@@ -36,6 +36,7 @@ export type NotificationMinAggregateOutputType = {
   providerMessageId: string | null
   error: string | null
   bookingId: string | null
+  productOrderId: string | null
   customerId: string | null
   sentAt: Date | null
   createdAt: Date | null
@@ -53,6 +54,7 @@ export type NotificationMaxAggregateOutputType = {
   providerMessageId: string | null
   error: string | null
   bookingId: string | null
+  productOrderId: string | null
   customerId: string | null
   sentAt: Date | null
   createdAt: Date | null
@@ -70,6 +72,7 @@ export type NotificationCountAggregateOutputType = {
   providerMessageId: number
   error: number
   bookingId: number
+  productOrderId: number
   customerId: number
   sentAt: number
   createdAt: number
@@ -89,6 +92,7 @@ export type NotificationMinAggregateInputType = {
   providerMessageId?: true
   error?: true
   bookingId?: true
+  productOrderId?: true
   customerId?: true
   sentAt?: true
   createdAt?: true
@@ -106,6 +110,7 @@ export type NotificationMaxAggregateInputType = {
   providerMessageId?: true
   error?: true
   bookingId?: true
+  productOrderId?: true
   customerId?: true
   sentAt?: true
   createdAt?: true
@@ -123,6 +128,7 @@ export type NotificationCountAggregateInputType = {
   providerMessageId?: true
   error?: true
   bookingId?: true
+  productOrderId?: true
   customerId?: true
   sentAt?: true
   createdAt?: true
@@ -213,6 +219,7 @@ export type NotificationGroupByOutputType = {
   providerMessageId: string | null
   error: string | null
   bookingId: string | null
+  productOrderId: string | null
   customerId: string | null
   sentAt: Date | null
   createdAt: Date
@@ -251,10 +258,12 @@ export type NotificationWhereInput = {
   providerMessageId?: Prisma.StringNullableFilter<"Notification"> | string | null
   error?: Prisma.StringNullableFilter<"Notification"> | string | null
   bookingId?: Prisma.UuidNullableFilter<"Notification"> | string | null
+  productOrderId?: Prisma.UuidNullableFilter<"Notification"> | string | null
   customerId?: Prisma.UuidNullableFilter<"Notification"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   booking?: Prisma.XOR<Prisma.BookingNullableScalarRelationFilter, Prisma.BookingWhereInput> | null
+  productOrder?: Prisma.XOR<Prisma.ProductOrderNullableScalarRelationFilter, Prisma.ProductOrderWhereInput> | null
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
 }
 
@@ -270,10 +279,12 @@ export type NotificationOrderByWithRelationInput = {
   providerMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   bookingId?: Prisma.SortOrderInput | Prisma.SortOrder
+  productOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   booking?: Prisma.BookingOrderByWithRelationInput
+  productOrder?: Prisma.ProductOrderOrderByWithRelationInput
   customer?: Prisma.CustomerOrderByWithRelationInput
 }
 
@@ -292,10 +303,12 @@ export type NotificationWhereUniqueInput = Prisma.AtLeast<{
   providerMessageId?: Prisma.StringNullableFilter<"Notification"> | string | null
   error?: Prisma.StringNullableFilter<"Notification"> | string | null
   bookingId?: Prisma.UuidNullableFilter<"Notification"> | string | null
+  productOrderId?: Prisma.UuidNullableFilter<"Notification"> | string | null
   customerId?: Prisma.UuidNullableFilter<"Notification"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
   booking?: Prisma.XOR<Prisma.BookingNullableScalarRelationFilter, Prisma.BookingWhereInput> | null
+  productOrder?: Prisma.XOR<Prisma.ProductOrderNullableScalarRelationFilter, Prisma.ProductOrderWhereInput> | null
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
 }, "id">
 
@@ -311,6 +324,7 @@ export type NotificationOrderByWithAggregationInput = {
   providerMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
   error?: Prisma.SortOrderInput | Prisma.SortOrder
   bookingId?: Prisma.SortOrderInput | Prisma.SortOrder
+  productOrderId?: Prisma.SortOrderInput | Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   sentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -334,6 +348,7 @@ export type NotificationScalarWhereWithAggregatesInput = {
   providerMessageId?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
   error?: Prisma.StringNullableWithAggregatesFilter<"Notification"> | string | null
   bookingId?: Prisma.UuidNullableWithAggregatesFilter<"Notification"> | string | null
+  productOrderId?: Prisma.UuidNullableWithAggregatesFilter<"Notification"> | string | null
   customerId?: Prisma.UuidNullableWithAggregatesFilter<"Notification"> | string | null
   sentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Notification"> | Date | string
@@ -353,6 +368,7 @@ export type NotificationCreateInput = {
   sentAt?: Date | string | null
   createdAt?: Date | string
   booking?: Prisma.BookingCreateNestedOneWithoutNotificationsInput
+  productOrder?: Prisma.ProductOrderCreateNestedOneWithoutNotificationsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutNotificationsInput
 }
 
@@ -368,6 +384,7 @@ export type NotificationUncheckedCreateInput = {
   providerMessageId?: string | null
   error?: string | null
   bookingId?: string | null
+  productOrderId?: string | null
   customerId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
@@ -387,6 +404,7 @@ export type NotificationUpdateInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   booking?: Prisma.BookingUpdateOneWithoutNotificationsNestedInput
+  productOrder?: Prisma.ProductOrderUpdateOneWithoutNotificationsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutNotificationsNestedInput
 }
 
@@ -402,6 +420,7 @@ export type NotificationUncheckedUpdateInput = {
   providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -419,6 +438,7 @@ export type NotificationCreateManyInput = {
   providerMessageId?: string | null
   error?: string | null
   bookingId?: string | null
+  productOrderId?: string | null
   customerId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
@@ -451,6 +471,7 @@ export type NotificationUncheckedUpdateManyInput = {
   providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -478,6 +499,7 @@ export type NotificationCountOrderByAggregateInput = {
   providerMessageId?: Prisma.SortOrder
   error?: Prisma.SortOrder
   bookingId?: Prisma.SortOrder
+  productOrderId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -495,6 +517,7 @@ export type NotificationMaxOrderByAggregateInput = {
   providerMessageId?: Prisma.SortOrder
   error?: Prisma.SortOrder
   bookingId?: Prisma.SortOrder
+  productOrderId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -512,6 +535,7 @@ export type NotificationMinOrderByAggregateInput = {
   providerMessageId?: Prisma.SortOrder
   error?: Prisma.SortOrder
   bookingId?: Prisma.SortOrder
+  productOrderId?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   sentAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -601,6 +625,48 @@ export type NotificationUncheckedUpdateManyWithoutBookingNestedInput = {
   deleteMany?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
 }
 
+export type NotificationCreateNestedManyWithoutProductOrderInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutProductOrderInput, Prisma.NotificationUncheckedCreateWithoutProductOrderInput> | Prisma.NotificationCreateWithoutProductOrderInput[] | Prisma.NotificationUncheckedCreateWithoutProductOrderInput[]
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutProductOrderInput | Prisma.NotificationCreateOrConnectWithoutProductOrderInput[]
+  createMany?: Prisma.NotificationCreateManyProductOrderInputEnvelope
+  connect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+}
+
+export type NotificationUncheckedCreateNestedManyWithoutProductOrderInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutProductOrderInput, Prisma.NotificationUncheckedCreateWithoutProductOrderInput> | Prisma.NotificationCreateWithoutProductOrderInput[] | Prisma.NotificationUncheckedCreateWithoutProductOrderInput[]
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutProductOrderInput | Prisma.NotificationCreateOrConnectWithoutProductOrderInput[]
+  createMany?: Prisma.NotificationCreateManyProductOrderInputEnvelope
+  connect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+}
+
+export type NotificationUpdateManyWithoutProductOrderNestedInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutProductOrderInput, Prisma.NotificationUncheckedCreateWithoutProductOrderInput> | Prisma.NotificationCreateWithoutProductOrderInput[] | Prisma.NotificationUncheckedCreateWithoutProductOrderInput[]
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutProductOrderInput | Prisma.NotificationCreateOrConnectWithoutProductOrderInput[]
+  upsert?: Prisma.NotificationUpsertWithWhereUniqueWithoutProductOrderInput | Prisma.NotificationUpsertWithWhereUniqueWithoutProductOrderInput[]
+  createMany?: Prisma.NotificationCreateManyProductOrderInputEnvelope
+  set?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  disconnect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  delete?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  connect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  update?: Prisma.NotificationUpdateWithWhereUniqueWithoutProductOrderInput | Prisma.NotificationUpdateWithWhereUniqueWithoutProductOrderInput[]
+  updateMany?: Prisma.NotificationUpdateManyWithWhereWithoutProductOrderInput | Prisma.NotificationUpdateManyWithWhereWithoutProductOrderInput[]
+  deleteMany?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
+}
+
+export type NotificationUncheckedUpdateManyWithoutProductOrderNestedInput = {
+  create?: Prisma.XOR<Prisma.NotificationCreateWithoutProductOrderInput, Prisma.NotificationUncheckedCreateWithoutProductOrderInput> | Prisma.NotificationCreateWithoutProductOrderInput[] | Prisma.NotificationUncheckedCreateWithoutProductOrderInput[]
+  connectOrCreate?: Prisma.NotificationCreateOrConnectWithoutProductOrderInput | Prisma.NotificationCreateOrConnectWithoutProductOrderInput[]
+  upsert?: Prisma.NotificationUpsertWithWhereUniqueWithoutProductOrderInput | Prisma.NotificationUpsertWithWhereUniqueWithoutProductOrderInput[]
+  createMany?: Prisma.NotificationCreateManyProductOrderInputEnvelope
+  set?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  disconnect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  delete?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  connect?: Prisma.NotificationWhereUniqueInput | Prisma.NotificationWhereUniqueInput[]
+  update?: Prisma.NotificationUpdateWithWhereUniqueWithoutProductOrderInput | Prisma.NotificationUpdateWithWhereUniqueWithoutProductOrderInput[]
+  updateMany?: Prisma.NotificationUpdateManyWithWhereWithoutProductOrderInput | Prisma.NotificationUpdateManyWithWhereWithoutProductOrderInput[]
+  deleteMany?: Prisma.NotificationScalarWhereInput | Prisma.NotificationScalarWhereInput[]
+}
+
 export type EnumNotificationChannelFieldUpdateOperationsInput = {
   set?: $Enums.NotificationChannel
 }
@@ -627,6 +693,7 @@ export type NotificationCreateWithoutCustomerInput = {
   sentAt?: Date | string | null
   createdAt?: Date | string
   booking?: Prisma.BookingCreateNestedOneWithoutNotificationsInput
+  productOrder?: Prisma.ProductOrderCreateNestedOneWithoutNotificationsInput
 }
 
 export type NotificationUncheckedCreateWithoutCustomerInput = {
@@ -641,6 +708,7 @@ export type NotificationUncheckedCreateWithoutCustomerInput = {
   providerMessageId?: string | null
   error?: string | null
   bookingId?: string | null
+  productOrderId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -686,6 +754,7 @@ export type NotificationScalarWhereInput = {
   providerMessageId?: Prisma.StringNullableFilter<"Notification"> | string | null
   error?: Prisma.StringNullableFilter<"Notification"> | string | null
   bookingId?: Prisma.UuidNullableFilter<"Notification"> | string | null
+  productOrderId?: Prisma.UuidNullableFilter<"Notification"> | string | null
   customerId?: Prisma.UuidNullableFilter<"Notification"> | string | null
   sentAt?: Prisma.DateTimeNullableFilter<"Notification"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Notification"> | Date | string
@@ -704,6 +773,7 @@ export type NotificationCreateWithoutBookingInput = {
   error?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
+  productOrder?: Prisma.ProductOrderCreateNestedOneWithoutNotificationsInput
   customer?: Prisma.CustomerCreateNestedOneWithoutNotificationsInput
 }
 
@@ -718,6 +788,7 @@ export type NotificationUncheckedCreateWithoutBookingInput = {
   provider?: string | null
   providerMessageId?: string | null
   error?: string | null
+  productOrderId?: string | null
   customerId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
@@ -749,6 +820,66 @@ export type NotificationUpdateManyWithWhereWithoutBookingInput = {
   data: Prisma.XOR<Prisma.NotificationUpdateManyMutationInput, Prisma.NotificationUncheckedUpdateManyWithoutBookingInput>
 }
 
+export type NotificationCreateWithoutProductOrderInput = {
+  id?: string
+  channel: $Enums.NotificationChannel
+  type: $Enums.NotificationType
+  status?: $Enums.NotificationStatus
+  recipient: string
+  subject?: string | null
+  body: string
+  provider?: string | null
+  providerMessageId?: string | null
+  error?: string | null
+  sentAt?: Date | string | null
+  createdAt?: Date | string
+  booking?: Prisma.BookingCreateNestedOneWithoutNotificationsInput
+  customer?: Prisma.CustomerCreateNestedOneWithoutNotificationsInput
+}
+
+export type NotificationUncheckedCreateWithoutProductOrderInput = {
+  id?: string
+  channel: $Enums.NotificationChannel
+  type: $Enums.NotificationType
+  status?: $Enums.NotificationStatus
+  recipient: string
+  subject?: string | null
+  body: string
+  provider?: string | null
+  providerMessageId?: string | null
+  error?: string | null
+  bookingId?: string | null
+  customerId?: string | null
+  sentAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type NotificationCreateOrConnectWithoutProductOrderInput = {
+  where: Prisma.NotificationWhereUniqueInput
+  create: Prisma.XOR<Prisma.NotificationCreateWithoutProductOrderInput, Prisma.NotificationUncheckedCreateWithoutProductOrderInput>
+}
+
+export type NotificationCreateManyProductOrderInputEnvelope = {
+  data: Prisma.NotificationCreateManyProductOrderInput | Prisma.NotificationCreateManyProductOrderInput[]
+  skipDuplicates?: boolean
+}
+
+export type NotificationUpsertWithWhereUniqueWithoutProductOrderInput = {
+  where: Prisma.NotificationWhereUniqueInput
+  update: Prisma.XOR<Prisma.NotificationUpdateWithoutProductOrderInput, Prisma.NotificationUncheckedUpdateWithoutProductOrderInput>
+  create: Prisma.XOR<Prisma.NotificationCreateWithoutProductOrderInput, Prisma.NotificationUncheckedCreateWithoutProductOrderInput>
+}
+
+export type NotificationUpdateWithWhereUniqueWithoutProductOrderInput = {
+  where: Prisma.NotificationWhereUniqueInput
+  data: Prisma.XOR<Prisma.NotificationUpdateWithoutProductOrderInput, Prisma.NotificationUncheckedUpdateWithoutProductOrderInput>
+}
+
+export type NotificationUpdateManyWithWhereWithoutProductOrderInput = {
+  where: Prisma.NotificationScalarWhereInput
+  data: Prisma.XOR<Prisma.NotificationUpdateManyMutationInput, Prisma.NotificationUncheckedUpdateManyWithoutProductOrderInput>
+}
+
 export type NotificationCreateManyCustomerInput = {
   id?: string
   channel: $Enums.NotificationChannel
@@ -761,6 +892,7 @@ export type NotificationCreateManyCustomerInput = {
   providerMessageId?: string | null
   error?: string | null
   bookingId?: string | null
+  productOrderId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
 }
@@ -779,6 +911,7 @@ export type NotificationUpdateWithoutCustomerInput = {
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   booking?: Prisma.BookingUpdateOneWithoutNotificationsNestedInput
+  productOrder?: Prisma.ProductOrderUpdateOneWithoutNotificationsNestedInput
 }
 
 export type NotificationUncheckedUpdateWithoutCustomerInput = {
@@ -793,6 +926,7 @@ export type NotificationUncheckedUpdateWithoutCustomerInput = {
   providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -809,6 +943,7 @@ export type NotificationUncheckedUpdateManyWithoutCustomerInput = {
   providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bookingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -824,6 +959,7 @@ export type NotificationCreateManyBookingInput = {
   provider?: string | null
   providerMessageId?: string | null
   error?: string | null
+  productOrderId?: string | null
   customerId?: string | null
   sentAt?: Date | string | null
   createdAt?: Date | string
@@ -842,6 +978,7 @@ export type NotificationUpdateWithoutBookingInput = {
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  productOrder?: Prisma.ProductOrderUpdateOneWithoutNotificationsNestedInput
   customer?: Prisma.CustomerUpdateOneWithoutNotificationsNestedInput
 }
 
@@ -856,6 +993,7 @@ export type NotificationUncheckedUpdateWithoutBookingInput = {
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -872,6 +1010,75 @@ export type NotificationUncheckedUpdateManyWithoutBookingInput = {
   provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  productOrderId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type NotificationCreateManyProductOrderInput = {
+  id?: string
+  channel: $Enums.NotificationChannel
+  type: $Enums.NotificationType
+  status?: $Enums.NotificationStatus
+  recipient: string
+  subject?: string | null
+  body: string
+  provider?: string | null
+  providerMessageId?: string | null
+  error?: string | null
+  bookingId?: string | null
+  customerId?: string | null
+  sentAt?: Date | string | null
+  createdAt?: Date | string
+}
+
+export type NotificationUpdateWithoutProductOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumNotificationChannelFieldUpdateOperationsInput | $Enums.NotificationChannel
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
+  recipient?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  booking?: Prisma.BookingUpdateOneWithoutNotificationsNestedInput
+  customer?: Prisma.CustomerUpdateOneWithoutNotificationsNestedInput
+}
+
+export type NotificationUncheckedUpdateWithoutProductOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumNotificationChannelFieldUpdateOperationsInput | $Enums.NotificationChannel
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
+  recipient?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type NotificationUncheckedUpdateManyWithoutProductOrderInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  channel?: Prisma.EnumNotificationChannelFieldUpdateOperationsInput | $Enums.NotificationChannel
+  type?: Prisma.EnumNotificationTypeFieldUpdateOperationsInput | $Enums.NotificationType
+  status?: Prisma.EnumNotificationStatusFieldUpdateOperationsInput | $Enums.NotificationStatus
+  recipient?: Prisma.StringFieldUpdateOperationsInput | string
+  subject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  provider?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bookingId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   sentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -891,10 +1098,12 @@ export type NotificationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   providerMessageId?: boolean
   error?: boolean
   bookingId?: boolean
+  productOrderId?: boolean
   customerId?: boolean
   sentAt?: boolean
   createdAt?: boolean
   booking?: boolean | Prisma.Notification$bookingArgs<ExtArgs>
+  productOrder?: boolean | Prisma.Notification$productOrderArgs<ExtArgs>
   customer?: boolean | Prisma.Notification$customerArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
 
@@ -910,10 +1119,12 @@ export type NotificationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   providerMessageId?: boolean
   error?: boolean
   bookingId?: boolean
+  productOrderId?: boolean
   customerId?: boolean
   sentAt?: boolean
   createdAt?: boolean
   booking?: boolean | Prisma.Notification$bookingArgs<ExtArgs>
+  productOrder?: boolean | Prisma.Notification$productOrderArgs<ExtArgs>
   customer?: boolean | Prisma.Notification$customerArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
 
@@ -929,10 +1140,12 @@ export type NotificationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   providerMessageId?: boolean
   error?: boolean
   bookingId?: boolean
+  productOrderId?: boolean
   customerId?: boolean
   sentAt?: boolean
   createdAt?: boolean
   booking?: boolean | Prisma.Notification$bookingArgs<ExtArgs>
+  productOrder?: boolean | Prisma.Notification$productOrderArgs<ExtArgs>
   customer?: boolean | Prisma.Notification$customerArgs<ExtArgs>
 }, ExtArgs["result"]["notification"]>
 
@@ -948,22 +1161,26 @@ export type NotificationSelectScalar = {
   providerMessageId?: boolean
   error?: boolean
   bookingId?: boolean
+  productOrderId?: boolean
   customerId?: boolean
   sentAt?: boolean
   createdAt?: boolean
 }
 
-export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "channel" | "type" | "status" | "recipient" | "subject" | "body" | "provider" | "providerMessageId" | "error" | "bookingId" | "customerId" | "sentAt" | "createdAt", ExtArgs["result"]["notification"]>
+export type NotificationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "channel" | "type" | "status" | "recipient" | "subject" | "body" | "provider" | "providerMessageId" | "error" | "bookingId" | "productOrderId" | "customerId" | "sentAt" | "createdAt", ExtArgs["result"]["notification"]>
 export type NotificationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   booking?: boolean | Prisma.Notification$bookingArgs<ExtArgs>
+  productOrder?: boolean | Prisma.Notification$productOrderArgs<ExtArgs>
   customer?: boolean | Prisma.Notification$customerArgs<ExtArgs>
 }
 export type NotificationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   booking?: boolean | Prisma.Notification$bookingArgs<ExtArgs>
+  productOrder?: boolean | Prisma.Notification$productOrderArgs<ExtArgs>
   customer?: boolean | Prisma.Notification$customerArgs<ExtArgs>
 }
 export type NotificationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   booking?: boolean | Prisma.Notification$bookingArgs<ExtArgs>
+  productOrder?: boolean | Prisma.Notification$productOrderArgs<ExtArgs>
   customer?: boolean | Prisma.Notification$customerArgs<ExtArgs>
 }
 
@@ -971,6 +1188,7 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
   name: "Notification"
   objects: {
     booking: Prisma.$BookingPayload<ExtArgs> | null
+    productOrder: Prisma.$ProductOrderPayload<ExtArgs> | null
     customer: Prisma.$CustomerPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -985,6 +1203,7 @@ export type $NotificationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     providerMessageId: string | null
     error: string | null
     bookingId: string | null
+    productOrderId: string | null
     customerId: string | null
     sentAt: Date | null
     createdAt: Date
@@ -1383,6 +1602,7 @@ readonly fields: NotificationFieldRefs;
 export interface Prisma__NotificationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   booking<T extends Prisma.Notification$bookingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Notification$bookingArgs<ExtArgs>>): Prisma.Prisma__BookingClient<runtime.Types.Result.GetResult<Prisma.$BookingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  productOrder<T extends Prisma.Notification$productOrderArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Notification$productOrderArgs<ExtArgs>>): Prisma.Prisma__ProductOrderClient<runtime.Types.Result.GetResult<Prisma.$ProductOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   customer<T extends Prisma.Notification$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Notification$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -1424,6 +1644,7 @@ export interface NotificationFieldRefs {
   readonly providerMessageId: Prisma.FieldRef<"Notification", 'String'>
   readonly error: Prisma.FieldRef<"Notification", 'String'>
   readonly bookingId: Prisma.FieldRef<"Notification", 'String'>
+  readonly productOrderId: Prisma.FieldRef<"Notification", 'String'>
   readonly customerId: Prisma.FieldRef<"Notification", 'String'>
   readonly sentAt: Prisma.FieldRef<"Notification", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Notification", 'DateTime'>
@@ -1844,6 +2065,25 @@ export type Notification$bookingArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   include?: Prisma.BookingInclude<ExtArgs> | null
   where?: Prisma.BookingWhereInput
+}
+
+/**
+ * Notification.productOrder
+ */
+export type Notification$productOrderArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductOrder
+   */
+  select?: Prisma.ProductOrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ProductOrder
+   */
+  omit?: Prisma.ProductOrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ProductOrderInclude<ExtArgs> | null
+  where?: Prisma.ProductOrderWhereInput
 }
 
 /**

@@ -10,7 +10,6 @@ import {
   NotificationType,
   Prisma,
   RoleName,
-  ServiceKind,
   type Booking,
   type Service,
 } from '../../generated/prisma/client.js';
@@ -219,7 +218,7 @@ export class BookingsService {
     where: Prisma.BookingWhereUniqueInput,
   ): Promise<FullBooking> {
     const b = await this.prisma.booking.findUnique({
-      where,
+      where: { ...where, legacyProductOrder: false },
       include: detailInclude,
     });
     if (!b) throw new NotFoundException('Booking not found');
@@ -254,58 +253,6 @@ export class BookingsService {
       service.bookingFields as unknown as BookingField[],
       dto.details,
     );
-
-    // Product lines
-    let itemRows: {
-      productId: string;
-      description: string;
-      quantity: number;
-      unitPriceKobo: number | null;
-      totalKobo: number | null;
-    }[] = [];
-    let autoQuote: number | null = null;
-    if (service.kind === ServiceKind.PRODUCT_ORDER) {
-      if (!dto.items?.length)
-        throw new BadRequestException('Select at least one product to order');
-      const products = await this.prisma.product.findMany({
-        where: {
-          id: { in: dto.items.map((i) => i.productId) },
-          isActive: true,
-        },
-      });
-      const map = new Map(products.map((p) => [p.id, p]));
-      let total = 0;
-      let allPriced = true;
-      for (const line of dto.items) {
-        const p = map.get(line.productId);
-        if (!p)
-          throw new BadRequestException(
-            `Product ${line.productId} is not available`,
-          );
-        if (!p.inStock)
-          throw new BadRequestException(`${p.name} is currently out of stock`);
-        if (line.quantity < p.minOrderQuantity)
-          throw new BadRequestException(
-            `Minimum order for ${p.name} is ${p.minOrderQuantity}`,
-          );
-        const lineTotal =
-          p.priceKobo === null ? null : p.priceKobo * line.quantity;
-        if (lineTotal === null) allPriced = false;
-        else total += lineTotal;
-        itemRows.push({
-          productId: p.id,
-          description: p.name,
-          quantity: line.quantity,
-          unitPriceKobo: p.priceKobo,
-          totalKobo: lineTotal,
-        });
-      }
-      autoQuote = allPriced ? total : null;
-    } else if (dto.items?.length) {
-      throw new BadRequestException(
-        'Items can only be ordered through a product-order service',
-      );
-    }
 
     // Schedule
     let start: Date | undefined;
@@ -383,8 +330,6 @@ export class BookingsService {
           blockedUntil: window?.blockedUntil,
           details: details as Prisma.InputJsonValue,
           customerNotes: dto.customerNotes,
-          quotedAmountKobo: autoQuote,
-          items: itemRows.length ? { create: itemRows } : undefined,
         },
       });
       await tx.bookingStatusHistory.create({
@@ -421,7 +366,7 @@ export class BookingsService {
       include: detailInclude,
     });
     // Same error for "no such booking" and "wrong contact" so references can't be probed.
-    if (!b || !this.contactMatches(b, contact))
+    if (!b || b.legacyProductOrder || !this.contactMatches(b, contact))
       throw new NotFoundException(
         'No booking found for that reference and contact',
       );
@@ -437,7 +382,10 @@ export class BookingsService {
       where: { userId: user.id },
     });
     if (!customer) return paginated([], 0, q.page, q.limit);
-    const where: Prisma.BookingWhereInput = { customerId: customer.id };
+    const where: Prisma.BookingWhereInput = {
+      customerId: customer.id,
+      legacyProductOrder: false,
+    };
     const [rows, total] = await Promise.all([
       this.prisma.booking.findMany({
         where,
@@ -463,6 +411,7 @@ export class BookingsService {
       where: {
         reference: reference.toUpperCase(),
         customerId: customer?.id ?? '00000000-0000-0000-0000-000000000000',
+        legacyProductOrder: false,
       },
       include: detailInclude,
     });
@@ -561,7 +510,7 @@ export class BookingsService {
           .map((x) => x.trim())
           .filter((x) => x in BookingStatus) as BookingStatus[])
       : [];
-    const and: Prisma.BookingWhereInput[] = [];
+    const and: Prisma.BookingWhereInput[] = [{ legacyProductOrder: false }];
     if (statuses.length) and.push({ status: { in: statuses } });
     if (q.serviceId) and.push({ serviceId: q.serviceId });
     if (q.customerId) and.push({ customerId: q.customerId });
@@ -654,7 +603,7 @@ export class BookingsService {
 
   private async mustGet(id: string) {
     const b = await this.prisma.booking.findUnique({
-      where: { id },
+      where: { id, legacyProductOrder: false },
       include: { service: true },
     });
     if (!b) throw new NotFoundException('Booking not found');
