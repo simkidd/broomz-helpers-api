@@ -73,6 +73,26 @@ export class ChangePasswordDto {
   newPassword!: string;
 }
 
+export class UpdateMyProfileDto {
+  @ApiProperty({ maxLength: 80 })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  @Sanitize(80)
+  firstName!: string;
+
+  @ApiProperty({ maxLength: 80 })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  @Sanitize(80)
+  lastName!: string;
+
+  @ApiProperty({ example: '09073158159' })
+  @IsPhone()
+  phone!: string;
+}
+
 export class LogoutDto {
   @ApiPropertyOptional({
     description: 'Refresh token whose session should be ended',

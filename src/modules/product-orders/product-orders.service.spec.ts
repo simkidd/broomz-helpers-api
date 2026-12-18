@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadRequestException, NotFoundException } from '@nestjs/common';
 import { ProductOrderStatus } from '../../generated/prisma/client.js';
 import type { RequestContext } from '../../common/decorators/index.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -76,5 +76,33 @@ describe('ProductOrdersService', () => {
       contactEmail: 'ada@example.com',
       quotedAmountKobo: 300000,
     });
+  });
+
+  it('scopes a customer product request lookup to that customer', async () => {
+    const prisma = {
+      customer: {
+        findUnique: vi.fn().mockResolvedValue({ id: 'customer-id' }),
+      },
+      productOrder: {
+        findFirst: vi.fn().mockResolvedValue(null),
+      },
+    } as unknown as PrismaService;
+    const service = new ProductOrdersService(
+      prisma,
+      {} as AuditService,
+      {} as NotificationsService,
+    );
+
+    await expect(
+      service.myGet('user-id', 'BHO-261218-AB12C'),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(prisma.productOrder.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          customerId: 'customer-id',
+          reference: 'BHO-261218-AB12C',
+        },
+      }),
+    );
   });
 });

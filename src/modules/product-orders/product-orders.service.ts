@@ -204,6 +204,52 @@ export class ProductOrdersService {
     return this.publicView(order);
   }
 
+  async myList(userId: string, q: ProductOrderQueryDto) {
+    const customer = await this.prisma.customer.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    if (!customer) return paginated([], 0, q.page, q.limit);
+
+    const where: Prisma.ProductOrderWhereInput = {
+      customerId: customer.id,
+      ...(q.status ? { status: q.status } : {}),
+    };
+    const [rows, total] = await Promise.all([
+      this.prisma.productOrder.findMany({
+        where,
+        include,
+        orderBy: orderBy(q, ['createdAt', 'status', 'reference'], 'createdAt'),
+        ...skipTake(q.page, q.limit),
+      }),
+      this.prisma.productOrder.count({ where }),
+    ]);
+    return paginated(
+      rows.map((row) => this.publicView(row)),
+      total,
+      q.page,
+      q.limit,
+    );
+  }
+
+  async myGet(userId: string, reference: string) {
+    const customer = await this.prisma.customer.findUnique({
+      where: { userId },
+      select: { id: true },
+    });
+    const order = customer
+      ? await this.prisma.productOrder.findFirst({
+          where: {
+            customerId: customer.id,
+            reference: reference.trim().toUpperCase(),
+          },
+          include,
+        })
+      : null;
+    if (!order) throw new NotFoundException('Product order not found');
+    return this.publicView(order);
+  }
+
   async list(q: ProductOrderQueryDto) {
     const where: Prisma.ProductOrderWhereInput = {
       ...(q.status ? { status: q.status } : {}),

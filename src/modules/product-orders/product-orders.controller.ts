@@ -10,10 +10,13 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { RoleName } from '../../generated/prisma/client.js';
 import {
+  CurrentUser,
   Ctx,
   Public,
   Roles,
+  type AuthUser,
   type RequestContext,
 } from '../../common/decorators/index.js';
 import { MANAGEMENT_ROLES } from '../../common/roles.js';
@@ -44,6 +47,25 @@ export class ProductOrdersController {
   @ApiOperation({ summary: 'Look up a product order by reference and contact' })
   lookup(@Body() dto: LookupProductOrderDto) {
     return this.orders.lookup(dto);
+  }
+
+  @ApiBearerAuth()
+  @Roles(RoleName.CUSTOMER)
+  @Get('product-orders/my')
+  @ApiOperation({ summary: 'List the current customer’s product requests' })
+  myList(@CurrentUser() user: AuthUser, @Query() q: ProductOrderQueryDto) {
+    return this.orders.myList(user.id, q);
+  }
+
+  @ApiBearerAuth()
+  @Roles(RoleName.CUSTOMER)
+  @Get('product-orders/my/:reference')
+  @ApiOperation({ summary: 'Get one of the current customer’s product requests' })
+  myGet(
+    @CurrentUser() user: AuthUser,
+    @Param('reference') reference: string,
+  ) {
+    return this.orders.myGet(user.id, reference);
   }
 
   @ApiBearerAuth()

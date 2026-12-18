@@ -1,10 +1,12 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
+import { RoleName } from '../../generated/prisma/client.js';
 import {
   CurrentUser,
   Ctx,
   Public,
+  Roles,
   type AuthUser,
   type RequestContext,
 } from '../../common/decorators/index.js';
@@ -17,6 +19,7 @@ import {
   RefreshDto,
   RegisterCustomerDto,
   ResetPasswordDto,
+  UpdateMyProfileDto,
 } from './dto/auth.dto.js';
 
 @ApiTags('Auth')
@@ -112,5 +115,17 @@ export class AuthController {
   @ApiOperation({ summary: 'Current account' })
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user.id);
+  }
+
+  @ApiBearerAuth()
+  @Roles(RoleName.CUSTOMER)
+  @Patch('me')
+  @ApiOperation({ summary: 'Update the current customer profile' })
+  updateMe(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateMyProfileDto,
+    @Ctx() ctx: RequestContext,
+  ) {
+    return this.auth.updateMyProfile(user.id, dto, ctx);
   }
 }

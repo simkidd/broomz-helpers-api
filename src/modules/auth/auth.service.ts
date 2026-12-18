@@ -22,7 +22,10 @@ import type {
   AuthUser,
   RequestContext,
 } from '../../common/decorators/index.js';
-import type { RegisterCustomerDto } from './dto/auth.dto.js';
+import type {
+  RegisterCustomerDto,
+  UpdateMyProfileDto,
+} from './dto/auth.dto.js';
 
 type UserWithRole = User & { role: Role };
 
@@ -347,6 +350,40 @@ export class AuthService {
       staffProfile: user.staffProfile,
       customer: user.customer,
     };
+  }
+
+  async updateMyProfile(
+    userId: string,
+    dto: UpdateMyProfileDto,
+    ctx: RequestContext,
+  ) {
+    const fullName = `${dto.firstName} ${dto.lastName}`.trim();
+    await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({
+        where: { id: userId },
+        data: dto,
+      });
+      await tx.customer.upsert({
+        where: { userId },
+        update: {
+          fullName,
+          email: user.email,
+          phone: dto.phone,
+        },
+        create: {
+          userId,
+          fullName,
+          email: user.email,
+          phone: dto.phone,
+        },
+      });
+    });
+    await this.audit.log(ctx, {
+      action: 'auth.profile_updated',
+      entityType: 'User',
+      entityId: userId,
+    });
+    return this.me(userId);
   }
 
   private toAuthUser(u: UserWithRole): AuthUser {
