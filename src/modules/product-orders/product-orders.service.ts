@@ -1,9 +1,13 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
+  PaymentStatus,
+  PaymentType,
   ProductOrderStatus,
   Prisma,
   RoleName,
@@ -14,9 +18,11 @@ import { orderBy } from '../../common/dto/pagination.dto.js';
 import { paginated, skipTake } from '../../common/utils/pagination.js';
 import { normalizePhone } from '../../common/utils/text.js';
 import { randomCode } from '../../common/utils/crypto.js';
+import type { Env } from '../../config/env.validation.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { AuditService } from '../audit-logs/audit.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
+import { PaystackService } from '../paystack/paystack.service.js';
 import type {
   CreateProductOrderDto,
   LookupProductOrderDto,
@@ -26,6 +32,15 @@ import type {
 
 const include = {
   items: { orderBy: { createdAt: 'asc' } },
+  payments: {
+    orderBy: { createdAt: 'desc' },
+    take: 1,
+    select: {
+      status: true,
+      expiresAt: true,
+      authorizationUrl: true,
+    },
+  },
 } satisfies Prisma.ProductOrderInclude;
 
 type IncludedProductOrder = Prisma.ProductOrderGetPayload<{
@@ -38,6 +53,8 @@ export class ProductOrdersService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly paystack: PaystackService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
 
   private async newReference(): Promise<string> {
@@ -71,6 +88,7 @@ export class ProductOrdersService {
   }
 
   private publicView(order: IncludedProductOrder) {
+    const payment = order.payments[0];
     return {
       id: order.id,
       reference: order.reference,
@@ -82,6 +100,14 @@ export class ProductOrdersService {
       deliveryState: order.deliveryState,
       deliveryNotes: order.deliveryNotes,
       quotedAmountKobo: order.quotedAmountKobo,
+      paymentStatus: payment?.status ?? null,
+      paymentExpiresAt: payment?.expiresAt ?? null,
+      paymentUrl:
+        payment?.status === PaymentStatus.PENDING &&
+        payment.authorizationUrl &&
+        (!payment.expiresAt || payment.expiresAt > new Date())
+          ? payment.authorizationUrl
+          : null,
       items: order.items.map((item) => ({
         description: item.description,
         quantity: item.quantity,
@@ -90,6 +116,16 @@ export class ProductOrdersService {
       })),
       createdAt: order.createdAt,
       updatedAt: order.updatedAt,
+    };
+  }
+
+  private adminView(order: IncludedProductOrder) {
+    const { payments, ...orderData } = order;
+    return {
+      ...orderData,
+      paymentStatus: payments[0]?.status ?? null,
+      paymentExpiresAt: payments[0]?.expiresAt ?? null,
+      paymentUrl: null,
     };
   }
 
@@ -113,7 +149,7 @@ export class ProductOrdersService {
         const product = productById.get(line.productId);
         if (!product)
           throw new BadRequestException('A selected product is unavailable');
-        if (!product.inStock)
+        if (product.stockQuantity < line.quantity)
           throw new BadRequestException(`${product.name} is out of stock`);
         if (line.quantity < product.minOrderQuantity)
           throw new BadRequestException(
@@ -131,34 +167,7 @@ export class ProductOrdersService {
         };
       });
 
-      let customer =
-        ctx.user?.role === RoleName.CUSTOMER
-          ? await tx.customer.findUnique({ where: { userId: ctx.user.id } })
-          : null;
-      if (!customer)
-        customer = await tx.customer.findFirst({
-          where: {
-            userId: null,
-            OR: [
-              { phone: dto.contactPhone },
-              ...(dto.contactEmail ? [{ email: dto.contactEmail }] : []),
-            ],
-          },
-        });
-      if (!customer) {
-        customer = await tx.customer.create({
-          data: {
-            fullName: dto.contactName,
-            email: dto.contactEmail,
-            phone: dto.contactPhone,
-          },
-        });
-      } else if (dto.contactEmail && !customer.email) {
-        customer = await tx.customer.update({
-          where: { id: customer.id },
-          data: { email: dto.contactEmail },
-        });
-      }
+      const customer = await this.findOrCreateCustomer(tx, dto, ctx);
 
       return tx.productOrder.create({
         data: {
@@ -193,6 +202,224 @@ export class ProductOrdersService {
       contactEmail: order.contactEmail,
     });
     return this.publicView(order);
+  }
+
+  async checkout(dto: CreateProductOrderDto, ctx: RequestContext) {
+    const contactEmail = dto.contactEmail;
+    if (!contactEmail)
+      throw new BadRequestException('An email address is required for online payment');
+
+    const productIds = dto.items.map((item) => item.productId);
+    if (new Set(productIds).size !== productIds.length)
+      throw new BadRequestException('Each product can only be listed once');
+
+    const reference = await this.newReference();
+    const paymentReference = `BHP-${Date.now().toString(36).toUpperCase()}-${randomCode(6)}`;
+    const expiresAt = new Date(Date.now() + 15 * 60_000);
+    const created = await this.prisma.$transaction(async (tx) => {
+      const products = await tx.product.findMany({
+        where: { id: { in: productIds }, isActive: true },
+      });
+      const productById = new Map(
+        products.map((product) => [product.id, product]),
+      );
+      const lines = dto.items.map((line) => {
+        const product = productById.get(line.productId);
+        if (!product)
+          throw new BadRequestException('A selected product is unavailable');
+        if (product.priceKobo === null)
+          throw new BadRequestException(
+            `${product.name} needs a quote and cannot be paid online`,
+          );
+        if (line.quantity < product.minOrderQuantity)
+          throw new BadRequestException(
+            `${product.name} requires a minimum order of ${product.minOrderQuantity}`,
+          );
+        if (product.stockQuantity < line.quantity)
+          throw new ConflictException(
+            `${product.name} has only ${product.stockQuantity} available`,
+          );
+        return {
+          productId: product.id,
+          description: product.name,
+          quantity: line.quantity,
+          unitPriceKobo: product.priceKobo,
+          totalKobo: product.priceKobo * line.quantity,
+        };
+      });
+
+      for (const line of lines) {
+        const reservation = await tx.product.updateMany({
+          where: {
+            id: line.productId,
+            stockQuantity: { gte: line.quantity },
+          },
+          data: { stockQuantity: { decrement: line.quantity } },
+        });
+        if (reservation.count !== 1)
+          throw new ConflictException(
+            'Stock changed while checking out. Please review your quantities.',
+          );
+      }
+
+      const totalKobo = lines.reduce(
+        (total, line) => total + line.totalKobo,
+        0,
+      );
+      if (!Number.isSafeInteger(totalKobo) || totalKobo <= 0)
+        throw new BadRequestException('The order total is invalid');
+
+      const customer = await this.findOrCreateCustomer(tx, dto, ctx);
+      const order = await tx.productOrder.create({
+        data: {
+          reference,
+          customerId: customer.id,
+          contactName: dto.contactName,
+          contactEmail,
+          contactPhone: dto.contactPhone,
+          deliveryAddress: dto.deliveryAddress,
+          deliveryCity: dto.deliveryCity,
+          deliveryState: dto.deliveryState,
+          deliveryNotes: dto.deliveryNotes,
+          customerNotes: dto.customerNotes,
+          quotedAmountKobo: totalKobo,
+          items: { create: lines },
+        },
+        include,
+      });
+      const payment = await tx.payment.create({
+        data: {
+          productOrderId: order.id,
+          reference: paymentReference,
+          type: PaymentType.FULL,
+          amountKobo: totalKobo,
+          customerEmail: contactEmail,
+          expiresAt,
+          metadata: { productOrderReference: order.reference },
+        },
+      });
+      return { order, payment };
+    });
+
+    let payment: Awaited<ReturnType<PaystackService['initialize']>>;
+    try {
+      const frontendUrl = this.config
+        .get('FRONTEND_URL', { infer: true })
+        .split(',')[0]
+        .trim()
+        .replace(/\/$/, '');
+      payment = await this.paystack.initialize({
+        email: contactEmail,
+        amountKobo: created.payment.amountKobo,
+        reference: created.payment.reference,
+        callbackUrl: `${frontendUrl}/product-orders/confirmation?order=${encodeURIComponent(reference)}`,
+        metadata: {
+          productOrderReference: reference,
+          paymentId: created.payment.id,
+        },
+      });
+    } catch (error) {
+      await this.releaseCheckout(created.payment.id, PaymentStatus.FAILED);
+      throw error;
+    }
+    await this.prisma.payment.update({
+      where: { id: created.payment.id },
+      data: {
+        authorizationUrl: payment.authorization_url,
+        accessCode: payment.access_code,
+      },
+    });
+    await this.audit.log(ctx, {
+      action: 'product-order.checkout_started',
+      entityType: 'ProductOrder',
+      entityId: created.order.id,
+      actorLabel: 'customer',
+      metadata: {
+        reference,
+        paymentReference: created.payment.reference,
+        amountKobo: created.payment.amountKobo,
+      },
+    });
+    const order = await this.findOrder(reference);
+    return {
+      order: this.publicView(order),
+      authorizationUrl: payment.authorization_url,
+    };
+  }
+
+  private async findOrCreateCustomer(
+    tx: Prisma.TransactionClient,
+    dto: CreateProductOrderDto,
+    ctx: RequestContext,
+  ) {
+    let customer =
+      ctx.user?.role === RoleName.CUSTOMER
+        ? await tx.customer.findUnique({ where: { userId: ctx.user.id } })
+        : null;
+    if (!customer)
+      customer = await tx.customer.findFirst({
+        where: {
+          userId: null,
+          OR: [
+            { phone: dto.contactPhone },
+            ...(dto.contactEmail ? [{ email: dto.contactEmail }] : []),
+          ],
+        },
+      });
+    if (!customer)
+      return tx.customer.create({
+        data: {
+          fullName: dto.contactName,
+          email: dto.contactEmail,
+          phone: dto.contactPhone,
+        },
+      });
+    if (dto.contactEmail && !customer.email)
+      return tx.customer.update({
+        where: { id: customer.id },
+        data: { email: dto.contactEmail },
+      });
+    return customer;
+  }
+
+  private async releaseCheckout(
+    paymentId: string,
+    status: 'ABANDONED' | 'FAILED',
+  ) {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM payments WHERE id = ${paymentId}::uuid FOR UPDATE`;
+      const payment = await tx.payment.findUnique({ where: { id: paymentId } });
+      if (!payment?.productOrderId || payment.status !== PaymentStatus.PENDING)
+        return;
+      await tx.$queryRaw`SELECT id FROM product_orders WHERE id = ${payment.productOrderId}::uuid FOR UPDATE`;
+      const order = await tx.productOrder.findUnique({
+        where: { id: payment.productOrderId },
+        include: { items: true },
+      });
+      if (!order || order.status !== ProductOrderStatus.PENDING) return;
+      await tx.payment.update({
+        where: { id: payment.id },
+        data: { status },
+      });
+      await tx.productOrder.update({
+        where: { id: order.id },
+        data: { status: ProductOrderStatus.CANCELLED },
+      });
+      await this.restoreStock(tx, order.items);
+    });
+  }
+
+  private async restoreStock(
+    tx: Prisma.TransactionClient,
+    items: { productId: string | null; quantity: number }[],
+  ) {
+    for (const item of items) {
+      if (!item.productId) continue;
+      await tx.product.updateMany({
+        where: { id: item.productId },
+        data: { stockQuantity: { increment: item.quantity } },
+      });
+    }
   }
 
   async lookup(dto: LookupProductOrderDto) {
@@ -273,11 +500,16 @@ export class ProductOrdersService {
       }),
       this.prisma.productOrder.count({ where }),
     ]);
-    return paginated(rows, total, q.page, q.limit);
+    return paginated(
+      rows.map((row) => this.adminView(row)),
+      total,
+      q.page,
+      q.limit,
+    );
   }
 
   async get(id: string) {
-    return this.findOrderById(id);
+    return this.adminView(await this.findOrderById(id));
   }
 
   private async findOrderById(id: string) {
@@ -299,10 +531,52 @@ export class ProductOrdersService {
         'Set the final quoted amount before requesting customer confirmation',
       );
     }
-    const order = await this.prisma.productOrder.update({
-      where: { id },
-      data: dto,
-      include,
+    const order = await this.prisma.$transaction(async (tx) => {
+      if (
+        dto.status !== ProductOrderStatus.CANCELLED &&
+        dto.status !== ProductOrderStatus.REJECTED
+      ) {
+        return tx.productOrder.update({
+          where: { id },
+          data: dto,
+          include,
+        });
+      }
+
+      const payment = await tx.payment.findFirst({
+        where: { productOrderId: id, status: PaymentStatus.PENDING },
+        orderBy: { createdAt: 'desc' },
+      });
+      if (!payment)
+        return tx.productOrder.update({
+          where: { id },
+          data: dto,
+          include,
+        });
+
+      await tx.$queryRaw`SELECT id FROM payments WHERE id = ${payment.id}::uuid FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM product_orders WHERE id = ${id}::uuid FOR UPDATE`;
+      const currentPayment = await tx.payment.findUnique({
+        where: { id: payment.id },
+      });
+      const currentOrder = await tx.productOrder.findUnique({
+        where: { id },
+        include: { items: true },
+      });
+      if (!currentOrder) throw new NotFoundException('Product order not found');
+      if (currentPayment?.status === PaymentStatus.PENDING) {
+        await tx.payment.update({
+          where: { id: currentPayment.id },
+          data: { status: PaymentStatus.ABANDONED },
+        });
+        if (currentOrder.status === ProductOrderStatus.PENDING)
+          await this.restoreStock(tx, currentOrder.items);
+      }
+      return tx.productOrder.update({
+        where: { id },
+        data: dto,
+        include,
+      });
     });
     await this.audit.log(ctx, {
       action: 'product-order.updated',
@@ -325,6 +599,6 @@ export class ProductOrdersService {
         quotedAmountKobo: order.quotedAmountKobo,
       });
     }
-    return order;
+    return this.adminView(order);
   }
 }

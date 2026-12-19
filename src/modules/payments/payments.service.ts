@@ -3,14 +3,17 @@ import {
   ConflictException,
   ForbiddenException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import {
   BookingStatus,
   NotificationType,
   PaymentStatus,
   PaymentType,
   Prisma,
+  ProductOrderStatus,
   RefundStatus,
   RoleName,
 } from '../../generated/prisma/client.js';
@@ -40,13 +43,17 @@ const REUSE_WINDOW_MS = 15 * 60_000;
 
 interface ApplyOutcome {
   paymentId: string;
-  bookingId: string;
+  bookingId?: string;
+  productOrderId?: string;
   newlySucceeded: boolean;
   bookingConfirmed: boolean;
+  lateProductOrderPayment: boolean;
 }
 
 @Injectable()
 export class PaymentsService {
+  private readonly logger = new Logger(PaymentsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly paystack: PaystackService,
@@ -217,9 +224,9 @@ export class PaymentsService {
     await this.verifyAndApply(reference);
     const fresh = await this.prisma.payment.findUniqueOrThrow({
       where: { id: payment.id },
-      include: { booking: true },
+      include: { booking: true, productOrder: true },
     });
-    return {
+    const result = {
       reference: fresh.reference,
       type: fresh.type,
       status: fresh.status,
@@ -227,26 +234,43 @@ export class PaymentsService {
       currency: fresh.currency,
       paidAt: fresh.paidAt,
       gatewayResponse: fresh.gatewayResponse,
-      booking: {
-        reference: fresh.booking.reference,
-        status: fresh.booking.status,
-        quotedAmountKobo: fresh.booking.quotedAmountKobo,
-        amountPaidKobo: fresh.booking.amountPaidKobo,
-        balanceKobo:
-          fresh.booking.quotedAmountKobo === null
-            ? null
-            : Math.max(
-                0,
-                fresh.booking.quotedAmountKobo - fresh.booking.amountPaidKobo,
-              ),
-      },
     };
+    if (fresh.booking) {
+      return {
+        ...result,
+        booking: {
+          reference: fresh.booking.reference,
+          status: fresh.booking.status,
+          quotedAmountKobo: fresh.booking.quotedAmountKobo,
+          amountPaidKobo: fresh.booking.amountPaidKobo,
+          balanceKobo:
+            fresh.booking.quotedAmountKobo === null
+              ? null
+              : Math.max(
+                  0,
+                  fresh.booking.quotedAmountKobo -
+                    fresh.booking.amountPaidKobo,
+                ),
+        },
+      };
+    }
+    if (fresh.productOrder) {
+      return {
+        ...result,
+        productOrder: {
+          reference: fresh.productOrder.reference,
+          status: fresh.productOrder.status,
+          quotedAmountKobo: fresh.productOrder.quotedAmountKobo,
+        },
+      };
+    }
+    throw new NotFoundException('Payment is not linked to an order');
   }
 
   /** Fetch the transaction from Paystack and record the result. Safe to call repeatedly (webhook + redirect both do). */
   async verifyAndApply(
     reference: string,
-    source: 'verify' | 'webhook' = 'verify',
+    source: 'verify' | 'webhook' | 'expiry' = 'verify',
   ) {
     const existing = await this.prisma.payment.findUnique({
       where: { reference },
@@ -273,18 +297,19 @@ export class PaymentsService {
   ): Promise<ApplyOutcome> {
     const flags = { mismatch: false, overpaid: false, closedBooking: false };
     const outcome = await this.prisma.$transaction(async (tx) => {
-      // Row lock: concurrent webhook + redirect verification for the same payment serialise here.
       await tx.$queryRaw`SELECT id FROM payments WHERE id = ${paymentId}::uuid FOR UPDATE`;
       const p = await tx.payment.findUniqueOrThrow({
         where: { id: paymentId },
       });
       const out: ApplyOutcome = {
         paymentId,
-        bookingId: p.bookingId,
+        ...(p.bookingId ? { bookingId: p.bookingId } : {}),
+        ...(p.productOrderId ? { productOrderId: p.productOrderId } : {}),
         newlySucceeded: false,
         bookingConfirmed: false,
+        lateProductOrderPayment: false,
       };
-      if (p.status === PaymentStatus.SUCCESS) return out; // already recorded — idempotent
+      if (p.status === PaymentStatus.SUCCESS) return out;
 
       if (data.status === 'success') {
         if (
@@ -301,8 +326,11 @@ export class PaymentsService {
               verifiedAt: new Date(),
             },
           });
+          if (p.productOrderId)
+            await this.releaseProductOrderReservation(tx, p.productOrderId);
           return out;
         }
+        const paidAt = data.paid_at ? new Date(data.paid_at) : new Date();
         await tx.payment.update({
           where: { id: p.id },
           data: {
@@ -310,39 +338,67 @@ export class PaymentsService {
             paystackTransactionId: String(data.id),
             channel: data.channel ?? null,
             gatewayResponse: data.gateway_response ?? null,
-            paidAt: data.paid_at ? new Date(data.paid_at) : new Date(),
+            paidAt,
             verifiedAt: new Date(),
           },
         });
-        await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${p.bookingId}::uuid FOR UPDATE`;
-        const b = await tx.booking.findUniqueOrThrow({
-          where: { id: p.bookingId },
-        });
-        const paid = b.amountPaidKobo + p.amountKobo;
-        if (b.quotedAmountKobo !== null && paid > b.quotedAmountKobo)
-          flags.overpaid = true;
-        await tx.booking.update({
-          where: { id: b.id },
-          data: { amountPaidKobo: paid },
-        });
-        if (b.status === BookingStatus.AWAITING_PAYMENT) {
-          const required = b.depositRequiredKobo ?? b.quotedAmountKobo ?? 0;
-          if (paid >= required) {
-            await applyStatus(
-              tx,
-              b,
-              BookingStatus.CONFIRMED,
-              { label: 'paystack' },
-              `Payment ${p.reference} verified`,
-            );
-            out.bookingConfirmed = true;
+        if (p.bookingId) {
+          await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${p.bookingId}::uuid FOR UPDATE`;
+          const b = await tx.booking.findUniqueOrThrow({
+            where: { id: p.bookingId },
+          });
+          const paid = b.amountPaidKobo + p.amountKobo;
+          if (b.quotedAmountKobo !== null && paid > b.quotedAmountKobo)
+            flags.overpaid = true;
+          await tx.booking.update({
+            where: { id: b.id },
+            data: { amountPaidKobo: paid },
+          });
+          if (b.status === BookingStatus.AWAITING_PAYMENT) {
+            const required = b.depositRequiredKobo ?? b.quotedAmountKobo ?? 0;
+            if (paid >= required) {
+              await applyStatus(
+                tx,
+                b,
+                BookingStatus.CONFIRMED,
+                { label: 'paystack' },
+                `Payment ${p.reference} verified`,
+              );
+              out.bookingConfirmed = true;
+            }
+          } else if (
+            (
+              [BookingStatus.CANCELLED, BookingStatus.REJECTED] as BookingStatus[]
+            ).includes(b.status)
+          ) {
+            flags.closedBooking = true;
           }
-        } else if (
-          (
-            [BookingStatus.CANCELLED, BookingStatus.REJECTED] as BookingStatus[]
-          ).includes(b.status)
-        ) {
-          flags.closedBooking = true;
+        } else if (p.productOrderId) {
+          await tx.$queryRaw`SELECT id FROM product_orders WHERE id = ${p.productOrderId}::uuid FOR UPDATE`;
+          const order = await tx.productOrder.findUnique({
+            where: { id: p.productOrderId },
+            include: { items: true },
+          });
+          if (!order) throw new NotFoundException('Product order not found');
+          const reservationExpired =
+            p.status === PaymentStatus.ABANDONED ||
+            (p.expiresAt !== null && paidAt > p.expiresAt) ||
+            order.status !== ProductOrderStatus.PENDING;
+          if (!reservationExpired) {
+            await tx.productOrder.update({
+              where: { id: order.id },
+              data: { status: ProductOrderStatus.CONFIRMED },
+            });
+          } else {
+            out.lateProductOrderPayment = true;
+            if (order.status === ProductOrderStatus.PENDING) {
+              await tx.productOrder.update({
+                where: { id: order.id },
+                data: { status: ProductOrderStatus.CANCELLED },
+              });
+              await this.restoreProductOrderStock(tx, order.items);
+            }
+          }
         }
         out.newlySucceeded = true;
         return out;
@@ -363,6 +419,8 @@ export class PaymentsService {
             verifiedAt: new Date(),
           },
         });
+        if (p.productOrderId)
+          await this.releaseProductOrderReservation(tx, p.productOrderId);
       }
       return out; // pending / ongoing: leave as PENDING
     });
@@ -411,8 +469,59 @@ export class PaymentsService {
     return outcome;
   }
 
+  private async releaseProductOrderReservation(
+    tx: Prisma.TransactionClient,
+    productOrderId: string,
+  ) {
+    await tx.$queryRaw`SELECT id FROM product_orders WHERE id = ${productOrderId}::uuid FOR UPDATE`;
+    const order = await tx.productOrder.findUnique({
+      where: { id: productOrderId },
+      include: { items: true },
+    });
+    if (!order || order.status !== ProductOrderStatus.PENDING) return;
+    await tx.productOrder.update({
+      where: { id: order.id },
+      data: { status: ProductOrderStatus.CANCELLED },
+    });
+    await this.restoreProductOrderStock(tx, order.items);
+  }
+
+  private async restoreProductOrderStock(
+    tx: Prisma.TransactionClient,
+    items: { productId: string | null; quantity: number }[],
+  ) {
+    for (const item of items) {
+      if (!item.productId) continue;
+      await tx.product.updateMany({
+        where: { id: item.productId },
+        data: { stockQuantity: { increment: item.quantity } },
+      });
+    }
+  }
+
   private async afterCommit(o: ApplyOutcome) {
     if (!o.newlySucceeded) return;
+    if (o.lateProductOrderPayment) {
+      try {
+        await this.createRefund(
+          o.paymentId,
+          { reason: 'Product checkout expired before payment was confirmed' },
+          { ip: undefined } as RequestContext,
+        );
+      } catch (error) {
+        this.logger.error(
+          `Automatic refund failed for late product payment ${o.paymentId}: ${(error as Error).message}`,
+        );
+        await this.audit.log(null, {
+          action: 'product-order.late-payment-refund-failed',
+          entityType: 'Payment',
+          entityId: o.paymentId,
+          actorLabel: 'paystack',
+        });
+      }
+      return;
+    }
+    if (!o.bookingId) return;
     const p = await this.prisma.payment.findUniqueOrThrow({
       where: { id: o.paymentId },
     });
@@ -426,6 +535,52 @@ export class PaymentsService {
         NotificationType.BOOKING_CONFIRMED,
         o.bookingId,
       );
+  }
+
+  @Cron(CronExpression.EVERY_MINUTE)
+  async expireProductOrderCheckouts(now = new Date()) {
+    if (process.env.NODE_ENV === 'test') return;
+    const expired = await this.prisma.payment.findMany({
+      where: {
+        productOrderId: { not: null },
+        status: PaymentStatus.PENDING,
+        expiresAt: { lte: now },
+      },
+      select: { id: true, reference: true },
+      orderBy: { expiresAt: 'asc' },
+      take: 100,
+    });
+
+    for (const payment of expired) {
+      try {
+        await this.verifyAndApply(payment.reference, 'expiry');
+        await this.prisma.$transaction(async (tx) => {
+          await tx.$queryRaw`SELECT id FROM payments WHERE id = ${payment.id}::uuid FOR UPDATE`;
+          const current = await tx.payment.findUnique({
+            where: { id: payment.id },
+          });
+          if (
+            !current?.productOrderId ||
+            current.status !== PaymentStatus.PENDING ||
+            !current.expiresAt ||
+            current.expiresAt > now
+          )
+            return;
+          await tx.payment.update({
+            where: { id: current.id },
+            data: { status: PaymentStatus.ABANDONED },
+          });
+          await this.releaseProductOrderReservation(
+            tx,
+            current.productOrderId,
+          );
+        });
+      } catch (error) {
+        this.logger.warn(
+          `Could not expire product checkout ${payment.reference}: ${(error as Error).message}`,
+        );
+      }
+    }
   }
 
   // ───────────────────────────── refunds ─────────────────────────────
@@ -551,10 +706,12 @@ export class PaymentsService {
               : PaymentStatus.PARTIALLY_REFUNDED,
         },
       });
-      await tx.booking.update({
-        where: { id: p.bookingId },
-        data: { amountRefundedKobo: { increment: r.amountKobo } },
-      });
+      if (p.bookingId) {
+        await tx.booking.update({
+          where: { id: p.bookingId },
+          data: { amountRefundedKobo: { increment: r.amountKobo } },
+        });
+      }
     });
     await this.audit.log(null, {
       action: event === 'refund.failed' ? 'refund.failed' : 'refund.processed',
@@ -572,6 +729,7 @@ export class PaymentsService {
       ...(q.status ? { status: q.status } : {}),
       ...(q.type ? { type: q.type } : {}),
       ...(q.bookingId ? { bookingId: q.bookingId } : {}),
+      ...(q.productOrderId ? { productOrderId: q.productOrderId } : {}),
       ...(q.search
         ? {
             OR: [
@@ -584,6 +742,16 @@ export class PaymentsService {
               },
               {
                 booking: {
+                  contactName: { contains: q.search, mode: 'insensitive' },
+                },
+              },
+              {
+                productOrder: {
+                  reference: { contains: q.search, mode: 'insensitive' },
+                },
+              },
+              {
+                productOrder: {
                   contactName: { contains: q.search, mode: 'insensitive' },
                 },
               },
@@ -605,6 +773,15 @@ export class PaymentsService {
               amountPaidKobo: true,
             },
           },
+          productOrder: {
+            select: {
+              id: true,
+              reference: true,
+              contactName: true,
+              status: true,
+              quotedAmountKobo: true,
+            },
+          },
           refunds: true,
         },
         orderBy: orderBy(
@@ -622,7 +799,7 @@ export class PaymentsService {
   async get(id: string) {
     const p = await this.prisma.payment.findUnique({
       where: { id },
-      include: { booking: true, refunds: true },
+      include: { booking: true, productOrder: true, refunds: true },
     });
     if (!p) throw new NotFoundException('Payment not found');
     return p;

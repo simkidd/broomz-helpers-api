@@ -331,9 +331,9 @@ model Product {
   sku              String?          @unique
   description      String
   unit             String? // e.g. "litre", "pack"
-  priceKobo        Int? // optional; admin configured
+  priceKobo        Int? // Optional price stored in kobo (NGN's smallest unit).
   minOrderQuantity Int              @default(1)
-  inStock          Boolean          @default(true)
+  stockQuantity    Int              @default(0)
   isActive         Boolean          @default(true)
   sortOrder        Int              @default(0)
   createdAt        DateTime         @default(now())
@@ -469,6 +469,7 @@ model ProductOrder {
   updatedAt DateTime @updatedAt
 
   items         ProductOrderItem[]
+  payments      Payment[]
   notifications Notification[]
 
   @@index([status, createdAt])
@@ -589,8 +590,10 @@ model BlockedDate {
 
 model Payment {
   id                    String        @id @default(uuid()) @db.Uuid
-  bookingId             String        @db.Uuid
-  booking               Booking       @relation(fields: [bookingId], references: [id])
+  bookingId             String?       @db.Uuid
+  booking               Booking?      @relation(fields: [bookingId], references: [id], onDelete: Restrict)
+  productOrderId        String?       @db.Uuid
+  productOrder          ProductOrder? @relation(fields: [productOrderId], references: [id])
   reference             String        @unique // our reference, sent to Paystack
   type                  PaymentType
   status                PaymentStatus @default(PENDING)
@@ -603,6 +606,7 @@ model Payment {
   paystackTransactionId String?       @unique
   channel               String?
   gatewayResponse       String?
+  expiresAt             DateTime?
   paidAt                DateTime?
   verifiedAt            DateTime?
   amountRefundedKobo    Int           @default(0)
@@ -613,6 +617,7 @@ model Payment {
   refunds Refund[]
 
   @@index([bookingId])
+  @@index([productOrderId])
   @@index([status, createdAt])
   @@map("payments")
 }

@@ -38,7 +38,12 @@ export class ProductsService {
         : q.isActive !== undefined
           ? { isActive: q.isActive === 'true' }
           : {}),
-      ...(q.inStock !== undefined ? { inStock: q.inStock === 'true' } : {}),
+      ...(q.inStock !== undefined
+        ? {
+            stockQuantity:
+              q.inStock === 'true' ? { gt: 0 } : { equals: 0 },
+          }
+        : {}),
       ...(q.category ? { category: { slug: q.category } } : {}),
       ...(q.search
         ? {

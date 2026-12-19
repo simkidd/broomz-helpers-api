@@ -43,6 +43,14 @@ export class ProductOrdersController {
 
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('product-orders/checkout')
+  @ApiOperation({ summary: 'Create a product order and initialize Paystack checkout' })
+  checkout(@Body() dto: CreateProductOrderDto, @Ctx() ctx: RequestContext) {
+    return this.orders.checkout(dto, ctx);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
   @Post('product-orders/lookup')
   @ApiOperation({ summary: 'Look up a product order by reference and contact' })
   lookup(@Body() dto: LookupProductOrderDto) {

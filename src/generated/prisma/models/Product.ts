@@ -29,12 +29,14 @@ export type AggregateProduct = {
 export type ProductAvgAggregateOutputType = {
   priceKobo: number | null
   minOrderQuantity: number | null
+  stockQuantity: number | null
   sortOrder: number | null
 }
 
 export type ProductSumAggregateOutputType = {
   priceKobo: number | null
   minOrderQuantity: number | null
+  stockQuantity: number | null
   sortOrder: number | null
 }
 
@@ -48,7 +50,7 @@ export type ProductMinAggregateOutputType = {
   unit: string | null
   priceKobo: number | null
   minOrderQuantity: number | null
-  inStock: boolean | null
+  stockQuantity: number | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -65,7 +67,7 @@ export type ProductMaxAggregateOutputType = {
   unit: string | null
   priceKobo: number | null
   minOrderQuantity: number | null
-  inStock: boolean | null
+  stockQuantity: number | null
   isActive: boolean | null
   sortOrder: number | null
   createdAt: Date | null
@@ -82,7 +84,7 @@ export type ProductCountAggregateOutputType = {
   unit: number
   priceKobo: number
   minOrderQuantity: number
-  inStock: number
+  stockQuantity: number
   isActive: number
   sortOrder: number
   createdAt: number
@@ -94,12 +96,14 @@ export type ProductCountAggregateOutputType = {
 export type ProductAvgAggregateInputType = {
   priceKobo?: true
   minOrderQuantity?: true
+  stockQuantity?: true
   sortOrder?: true
 }
 
 export type ProductSumAggregateInputType = {
   priceKobo?: true
   minOrderQuantity?: true
+  stockQuantity?: true
   sortOrder?: true
 }
 
@@ -113,7 +117,7 @@ export type ProductMinAggregateInputType = {
   unit?: true
   priceKobo?: true
   minOrderQuantity?: true
-  inStock?: true
+  stockQuantity?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -130,7 +134,7 @@ export type ProductMaxAggregateInputType = {
   unit?: true
   priceKobo?: true
   minOrderQuantity?: true
-  inStock?: true
+  stockQuantity?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -147,7 +151,7 @@ export type ProductCountAggregateInputType = {
   unit?: true
   priceKobo?: true
   minOrderQuantity?: true
-  inStock?: true
+  stockQuantity?: true
   isActive?: true
   sortOrder?: true
   createdAt?: true
@@ -251,7 +255,7 @@ export type ProductGroupByOutputType = {
   unit: string | null
   priceKobo: number | null
   minOrderQuantity: number
-  inStock: boolean
+  stockQuantity: number
   isActive: boolean
   sortOrder: number
   createdAt: Date
@@ -291,7 +295,7 @@ export type ProductWhereInput = {
   unit?: Prisma.StringNullableFilter<"Product"> | string | null
   priceKobo?: Prisma.IntNullableFilter<"Product"> | number | null
   minOrderQuantity?: Prisma.IntFilter<"Product"> | number
-  inStock?: Prisma.BoolFilter<"Product"> | boolean
+  stockQuantity?: Prisma.IntFilter<"Product"> | number
   isActive?: Prisma.BoolFilter<"Product"> | boolean
   sortOrder?: Prisma.IntFilter<"Product"> | number
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -312,7 +316,7 @@ export type ProductOrderByWithRelationInput = {
   unit?: Prisma.SortOrderInput | Prisma.SortOrder
   priceKobo?: Prisma.SortOrderInput | Prisma.SortOrder
   minOrderQuantity?: Prisma.SortOrder
-  inStock?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -336,7 +340,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   unit?: Prisma.StringNullableFilter<"Product"> | string | null
   priceKobo?: Prisma.IntNullableFilter<"Product"> | number | null
   minOrderQuantity?: Prisma.IntFilter<"Product"> | number
-  inStock?: Prisma.BoolFilter<"Product"> | boolean
+  stockQuantity?: Prisma.IntFilter<"Product"> | number
   isActive?: Prisma.BoolFilter<"Product"> | boolean
   sortOrder?: Prisma.IntFilter<"Product"> | number
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -357,7 +361,7 @@ export type ProductOrderByWithAggregationInput = {
   unit?: Prisma.SortOrderInput | Prisma.SortOrder
   priceKobo?: Prisma.SortOrderInput | Prisma.SortOrder
   minOrderQuantity?: Prisma.SortOrder
-  inStock?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -382,7 +386,7 @@ export type ProductScalarWhereWithAggregatesInput = {
   unit?: Prisma.StringNullableWithAggregatesFilter<"Product"> | string | null
   priceKobo?: Prisma.IntNullableWithAggregatesFilter<"Product"> | number | null
   minOrderQuantity?: Prisma.IntWithAggregatesFilter<"Product"> | number
-  inStock?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
+  stockQuantity?: Prisma.IntWithAggregatesFilter<"Product"> | number
   isActive?: Prisma.BoolWithAggregatesFilter<"Product"> | boolean
   sortOrder?: Prisma.IntWithAggregatesFilter<"Product"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Product"> | Date | string
@@ -398,7 +402,7 @@ export type ProductCreateInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -419,7 +423,7 @@ export type ProductUncheckedCreateInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -438,7 +442,7 @@ export type ProductUpdateInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -459,7 +463,7 @@ export type ProductUncheckedUpdateInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -479,7 +483,7 @@ export type ProductCreateManyInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -495,7 +499,7 @@ export type ProductUpdateManyMutationInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -512,7 +516,7 @@ export type ProductUncheckedUpdateManyInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -539,7 +543,7 @@ export type ProductCountOrderByAggregateInput = {
   unit?: Prisma.SortOrder
   priceKobo?: Prisma.SortOrder
   minOrderQuantity?: Prisma.SortOrder
-  inStock?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -549,6 +553,7 @@ export type ProductCountOrderByAggregateInput = {
 export type ProductAvgOrderByAggregateInput = {
   priceKobo?: Prisma.SortOrder
   minOrderQuantity?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -562,7 +567,7 @@ export type ProductMaxOrderByAggregateInput = {
   unit?: Prisma.SortOrder
   priceKobo?: Prisma.SortOrder
   minOrderQuantity?: Prisma.SortOrder
-  inStock?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -579,7 +584,7 @@ export type ProductMinOrderByAggregateInput = {
   unit?: Prisma.SortOrder
   priceKobo?: Prisma.SortOrder
   minOrderQuantity?: Prisma.SortOrder
-  inStock?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -589,6 +594,7 @@ export type ProductMinOrderByAggregateInput = {
 export type ProductSumOrderByAggregateInput = {
   priceKobo?: Prisma.SortOrder
   minOrderQuantity?: Prisma.SortOrder
+  stockQuantity?: Prisma.SortOrder
   sortOrder?: Prisma.SortOrder
 }
 
@@ -699,7 +705,7 @@ export type ProductCreateWithoutCategoryInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -718,7 +724,7 @@ export type ProductUncheckedCreateWithoutCategoryInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -767,7 +773,7 @@ export type ProductScalarWhereInput = {
   unit?: Prisma.StringNullableFilter<"Product"> | string | null
   priceKobo?: Prisma.IntNullableFilter<"Product"> | number | null
   minOrderQuantity?: Prisma.IntFilter<"Product"> | number
-  inStock?: Prisma.BoolFilter<"Product"> | boolean
+  stockQuantity?: Prisma.IntFilter<"Product"> | number
   isActive?: Prisma.BoolFilter<"Product"> | boolean
   sortOrder?: Prisma.IntFilter<"Product"> | number
   createdAt?: Prisma.DateTimeFilter<"Product"> | Date | string
@@ -783,7 +789,7 @@ export type ProductCreateWithoutImagesInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -803,7 +809,7 @@ export type ProductUncheckedCreateWithoutImagesInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -837,7 +843,7 @@ export type ProductUpdateWithoutImagesInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -857,7 +863,7 @@ export type ProductUncheckedUpdateWithoutImagesInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -875,7 +881,7 @@ export type ProductCreateWithoutItemsInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -895,7 +901,7 @@ export type ProductUncheckedCreateWithoutItemsInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -929,7 +935,7 @@ export type ProductUpdateWithoutItemsInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -949,7 +955,7 @@ export type ProductUncheckedUpdateWithoutItemsInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -967,7 +973,7 @@ export type ProductCreateWithoutOrderItemsInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -987,7 +993,7 @@ export type ProductUncheckedCreateWithoutOrderItemsInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1021,7 +1027,7 @@ export type ProductUpdateWithoutOrderItemsInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1041,7 +1047,7 @@ export type ProductUncheckedUpdateWithoutOrderItemsInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1059,7 +1065,7 @@ export type ProductCreateManyCategoryInput = {
   unit?: string | null
   priceKobo?: number | null
   minOrderQuantity?: number
-  inStock?: boolean
+  stockQuantity?: number
   isActive?: boolean
   sortOrder?: number
   createdAt?: Date | string
@@ -1075,7 +1081,7 @@ export type ProductUpdateWithoutCategoryInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1094,7 +1100,7 @@ export type ProductUncheckedUpdateWithoutCategoryInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1113,7 +1119,7 @@ export type ProductUncheckedUpdateManyWithoutCategoryInput = {
   unit?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   priceKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   minOrderQuantity?: Prisma.IntFieldUpdateOperationsInput | number
-  inStock?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  stockQuantity?: Prisma.IntFieldUpdateOperationsInput | number
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1179,7 +1185,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   unit?: boolean
   priceKobo?: boolean
   minOrderQuantity?: boolean
-  inStock?: boolean
+  stockQuantity?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1201,7 +1207,7 @@ export type ProductSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   unit?: boolean
   priceKobo?: boolean
   minOrderQuantity?: boolean
-  inStock?: boolean
+  stockQuantity?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1219,7 +1225,7 @@ export type ProductSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   unit?: boolean
   priceKobo?: boolean
   minOrderQuantity?: boolean
-  inStock?: boolean
+  stockQuantity?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
@@ -1237,14 +1243,14 @@ export type ProductSelectScalar = {
   unit?: boolean
   priceKobo?: boolean
   minOrderQuantity?: boolean
-  inStock?: boolean
+  stockQuantity?: boolean
   isActive?: boolean
   sortOrder?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "categoryId" | "name" | "slug" | "sku" | "description" | "unit" | "priceKobo" | "minOrderQuantity" | "inStock" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
+export type ProductOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "categoryId" | "name" | "slug" | "sku" | "description" | "unit" | "priceKobo" | "minOrderQuantity" | "stockQuantity" | "isActive" | "sortOrder" | "createdAt" | "updatedAt", ExtArgs["result"]["product"]>
 export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.Product$categoryArgs<ExtArgs>
   images?: boolean | Prisma.Product$imagesArgs<ExtArgs>
@@ -1277,7 +1283,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     unit: string | null
     priceKobo: number | null
     minOrderQuantity: number
-    inStock: boolean
+    stockQuantity: number
     isActive: boolean
     sortOrder: number
     createdAt: Date
@@ -1718,7 +1724,7 @@ export interface ProductFieldRefs {
   readonly unit: Prisma.FieldRef<"Product", 'String'>
   readonly priceKobo: Prisma.FieldRef<"Product", 'Int'>
   readonly minOrderQuantity: Prisma.FieldRef<"Product", 'Int'>
-  readonly inStock: Prisma.FieldRef<"Product", 'Boolean'>
+  readonly stockQuantity: Prisma.FieldRef<"Product", 'Int'>
   readonly isActive: Prisma.FieldRef<"Product", 'Boolean'>
   readonly sortOrder: Prisma.FieldRef<"Product", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Product", 'DateTime'>

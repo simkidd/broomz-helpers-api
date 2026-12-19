@@ -306,6 +306,7 @@ export type ProductOrderWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"ProductOrder"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   items?: Prisma.ProductOrderItemListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
 }
 
@@ -328,6 +329,7 @@ export type ProductOrderOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.CustomerOrderByWithRelationInput
   items?: Prisma.ProductOrderItemOrderByRelationAggregateInput
+  payments?: Prisma.PaymentOrderByRelationAggregateInput
   notifications?: Prisma.NotificationOrderByRelationAggregateInput
 }
 
@@ -353,6 +355,7 @@ export type ProductOrderWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"ProductOrder"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerScalarRelationFilter, Prisma.CustomerWhereInput>
   items?: Prisma.ProductOrderItemListRelationFilter
+  payments?: Prisma.PaymentListRelationFilter
   notifications?: Prisma.NotificationListRelationFilter
 }, "id" | "reference">
 
@@ -420,6 +423,7 @@ export type ProductOrderCreateInput = {
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutProductOrdersInput
   items?: Prisma.ProductOrderItemCreateNestedManyWithoutProductOrderInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutProductOrderInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutProductOrderInput
 }
 
@@ -441,6 +445,7 @@ export type ProductOrderUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ProductOrderItemUncheckedCreateNestedManyWithoutProductOrderInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutProductOrderInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutProductOrderInput
 }
 
@@ -462,6 +467,7 @@ export type ProductOrderUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutProductOrdersNestedInput
   items?: Prisma.ProductOrderItemUpdateManyWithoutProductOrderNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutProductOrderNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutProductOrderNestedInput
 }
 
@@ -483,6 +489,7 @@ export type ProductOrderUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ProductOrderItemUncheckedUpdateManyWithoutProductOrderNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutProductOrderNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutProductOrderNestedInput
 }
 
@@ -687,6 +694,22 @@ export type ProductOrderUpdateOneRequiredWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductOrderUpdateToOneWithWhereWithoutItemsInput, Prisma.ProductOrderUpdateWithoutItemsInput>, Prisma.ProductOrderUncheckedUpdateWithoutItemsInput>
 }
 
+export type ProductOrderCreateNestedOneWithoutPaymentsInput = {
+  create?: Prisma.XOR<Prisma.ProductOrderCreateWithoutPaymentsInput, Prisma.ProductOrderUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.ProductOrderCreateOrConnectWithoutPaymentsInput
+  connect?: Prisma.ProductOrderWhereUniqueInput
+}
+
+export type ProductOrderUpdateOneWithoutPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductOrderCreateWithoutPaymentsInput, Prisma.ProductOrderUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.ProductOrderCreateOrConnectWithoutPaymentsInput
+  upsert?: Prisma.ProductOrderUpsertWithoutPaymentsInput
+  disconnect?: Prisma.ProductOrderWhereInput | boolean
+  delete?: Prisma.ProductOrderWhereInput | boolean
+  connect?: Prisma.ProductOrderWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductOrderUpdateToOneWithWhereWithoutPaymentsInput, Prisma.ProductOrderUpdateWithoutPaymentsInput>, Prisma.ProductOrderUncheckedUpdateWithoutPaymentsInput>
+}
+
 export type ProductOrderCreateNestedOneWithoutNotificationsInput = {
   create?: Prisma.XOR<Prisma.ProductOrderCreateWithoutNotificationsInput, Prisma.ProductOrderUncheckedCreateWithoutNotificationsInput>
   connectOrCreate?: Prisma.ProductOrderCreateOrConnectWithoutNotificationsInput
@@ -720,6 +743,7 @@ export type ProductOrderCreateWithoutCustomerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ProductOrderItemCreateNestedManyWithoutProductOrderInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutProductOrderInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutProductOrderInput
 }
 
@@ -740,6 +764,7 @@ export type ProductOrderUncheckedCreateWithoutCustomerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ProductOrderItemUncheckedCreateNestedManyWithoutProductOrderInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutProductOrderInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutProductOrderInput
 }
 
@@ -808,6 +833,7 @@ export type ProductOrderCreateWithoutItemsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutProductOrdersInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutProductOrderInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutProductOrderInput
 }
 
@@ -828,6 +854,7 @@ export type ProductOrderUncheckedCreateWithoutItemsInput = {
   quotedAmountKobo?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutProductOrderInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutProductOrderInput
 }
 
@@ -864,6 +891,7 @@ export type ProductOrderUpdateWithoutItemsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutProductOrdersNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutProductOrderNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutProductOrderNestedInput
 }
 
@@ -884,6 +912,107 @@ export type ProductOrderUncheckedUpdateWithoutItemsInput = {
   quotedAmountKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutProductOrderNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutProductOrderNestedInput
+}
+
+export type ProductOrderCreateWithoutPaymentsInput = {
+  id?: string
+  reference: string
+  status?: $Enums.ProductOrderStatus
+  contactName: string
+  contactEmail?: string | null
+  contactPhone: string
+  deliveryAddress?: string | null
+  deliveryCity?: string | null
+  deliveryState?: string | null
+  deliveryNotes?: string | null
+  customerNotes?: string | null
+  adminNotes?: string | null
+  quotedAmountKobo?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer: Prisma.CustomerCreateNestedOneWithoutProductOrdersInput
+  items?: Prisma.ProductOrderItemCreateNestedManyWithoutProductOrderInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutProductOrderInput
+}
+
+export type ProductOrderUncheckedCreateWithoutPaymentsInput = {
+  id?: string
+  reference: string
+  status?: $Enums.ProductOrderStatus
+  customerId: string
+  contactName: string
+  contactEmail?: string | null
+  contactPhone: string
+  deliveryAddress?: string | null
+  deliveryCity?: string | null
+  deliveryState?: string | null
+  deliveryNotes?: string | null
+  customerNotes?: string | null
+  adminNotes?: string | null
+  quotedAmountKobo?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.ProductOrderItemUncheckedCreateNestedManyWithoutProductOrderInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutProductOrderInput
+}
+
+export type ProductOrderCreateOrConnectWithoutPaymentsInput = {
+  where: Prisma.ProductOrderWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductOrderCreateWithoutPaymentsInput, Prisma.ProductOrderUncheckedCreateWithoutPaymentsInput>
+}
+
+export type ProductOrderUpsertWithoutPaymentsInput = {
+  update: Prisma.XOR<Prisma.ProductOrderUpdateWithoutPaymentsInput, Prisma.ProductOrderUncheckedUpdateWithoutPaymentsInput>
+  create: Prisma.XOR<Prisma.ProductOrderCreateWithoutPaymentsInput, Prisma.ProductOrderUncheckedCreateWithoutPaymentsInput>
+  where?: Prisma.ProductOrderWhereInput
+}
+
+export type ProductOrderUpdateToOneWithWhereWithoutPaymentsInput = {
+  where?: Prisma.ProductOrderWhereInput
+  data: Prisma.XOR<Prisma.ProductOrderUpdateWithoutPaymentsInput, Prisma.ProductOrderUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type ProductOrderUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProductOrderStatusFieldUpdateOperationsInput | $Enums.ProductOrderStatus
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedAmountKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneRequiredWithoutProductOrdersNestedInput
+  items?: Prisma.ProductOrderItemUpdateManyWithoutProductOrderNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutProductOrderNestedInput
+}
+
+export type ProductOrderUncheckedUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  reference?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumProductOrderStatusFieldUpdateOperationsInput | $Enums.ProductOrderStatus
+  customerId?: Prisma.StringFieldUpdateOperationsInput | string
+  contactName?: Prisma.StringFieldUpdateOperationsInput | string
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.StringFieldUpdateOperationsInput | string
+  deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quotedAmountKobo?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.ProductOrderItemUncheckedUpdateManyWithoutProductOrderNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutProductOrderNestedInput
 }
 
@@ -905,6 +1034,7 @@ export type ProductOrderCreateWithoutNotificationsInput = {
   updatedAt?: Date | string
   customer: Prisma.CustomerCreateNestedOneWithoutProductOrdersInput
   items?: Prisma.ProductOrderItemCreateNestedManyWithoutProductOrderInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutProductOrderInput
 }
 
 export type ProductOrderUncheckedCreateWithoutNotificationsInput = {
@@ -925,6 +1055,7 @@ export type ProductOrderUncheckedCreateWithoutNotificationsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.ProductOrderItemUncheckedCreateNestedManyWithoutProductOrderInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutProductOrderInput
 }
 
 export type ProductOrderCreateOrConnectWithoutNotificationsInput = {
@@ -961,6 +1092,7 @@ export type ProductOrderUpdateWithoutNotificationsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneRequiredWithoutProductOrdersNestedInput
   items?: Prisma.ProductOrderItemUpdateManyWithoutProductOrderNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutProductOrderNestedInput
 }
 
 export type ProductOrderUncheckedUpdateWithoutNotificationsInput = {
@@ -981,6 +1113,7 @@ export type ProductOrderUncheckedUpdateWithoutNotificationsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ProductOrderItemUncheckedUpdateManyWithoutProductOrderNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutProductOrderNestedInput
 }
 
 export type ProductOrderCreateManyCustomerInput = {
@@ -1018,6 +1151,7 @@ export type ProductOrderUpdateWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ProductOrderItemUpdateManyWithoutProductOrderNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutProductOrderNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutProductOrderNestedInput
 }
 
@@ -1038,6 +1172,7 @@ export type ProductOrderUncheckedUpdateWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.ProductOrderItemUncheckedUpdateManyWithoutProductOrderNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutProductOrderNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutProductOrderNestedInput
 }
 
@@ -1066,11 +1201,13 @@ export type ProductOrderUncheckedUpdateManyWithoutCustomerInput = {
 
 export type ProductOrderCountOutputType = {
   items: number
+  payments: number
   notifications: number
 }
 
 export type ProductOrderCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   items?: boolean | ProductOrderCountOutputTypeCountItemsArgs
+  payments?: boolean | ProductOrderCountOutputTypeCountPaymentsArgs
   notifications?: boolean | ProductOrderCountOutputTypeCountNotificationsArgs
 }
 
@@ -1089,6 +1226,13 @@ export type ProductOrderCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types
  */
 export type ProductOrderCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ProductOrderItemWhereInput
+}
+
+/**
+ * ProductOrderCountOutputType without action
+ */
+export type ProductOrderCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
 }
 
 /**
@@ -1118,6 +1262,7 @@ export type ProductOrderSelect<ExtArgs extends runtime.Types.Extensions.Internal
   updatedAt?: boolean
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   items?: boolean | Prisma.ProductOrder$itemsArgs<ExtArgs>
+  payments?: boolean | Prisma.ProductOrder$paymentsArgs<ExtArgs>
   notifications?: boolean | Prisma.ProductOrder$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductOrderCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productOrder"]>
@@ -1185,6 +1330,7 @@ export type ProductOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalAr
 export type ProductOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   items?: boolean | Prisma.ProductOrder$itemsArgs<ExtArgs>
+  payments?: boolean | Prisma.ProductOrder$paymentsArgs<ExtArgs>
   notifications?: boolean | Prisma.ProductOrder$notificationsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductOrderCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1200,6 +1346,7 @@ export type $ProductOrderPayload<ExtArgs extends runtime.Types.Extensions.Intern
   objects: {
     customer: Prisma.$CustomerPayload<ExtArgs>
     items: Prisma.$ProductOrderItemPayload<ExtArgs>[]
+    payments: Prisma.$PaymentPayload<ExtArgs>[]
     notifications: Prisma.$NotificationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1615,6 +1762,7 @@ export interface Prisma__ProductOrderClient<T, Null = never, ExtArgs extends run
   readonly [Symbol.toStringTag]: "PrismaPromise"
   customer<T extends Prisma.CustomerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CustomerDefaultArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.ProductOrder$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductOrder$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductOrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  payments<T extends Prisma.ProductOrder$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductOrder$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   notifications<T extends Prisma.ProductOrder$notificationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductOrder$notificationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$NotificationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2083,6 +2231,30 @@ export type ProductOrder$itemsArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.ProductOrderItemScalarFieldEnum | Prisma.ProductOrderItemScalarFieldEnum[]
+}
+
+/**
+ * ProductOrder.payments
+ */
+export type ProductOrder$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
+  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
 }
 
 /**

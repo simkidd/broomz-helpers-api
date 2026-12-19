@@ -57,7 +57,7 @@ export class CreateProductDto {
   @IsInt()
   @Min(1)
   minOrderQuantity?: number;
-  @ApiPropertyOptional() @IsOptional() @IsBoolean() inStock?: boolean;
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) stockQuantity?: number;
   @ApiPropertyOptional() @IsOptional() @IsBoolean() isActive?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) sortOrder?: number;
 }

@@ -53,6 +53,7 @@ export class PaymentQueryDto extends PaginationQueryDto {
   @IsEnum(PaymentType)
   type?: PaymentType;
   @ApiPropertyOptional() @IsOptional() @IsUUID() bookingId?: string;
+  @ApiPropertyOptional() @IsOptional() @IsUUID() productOrderId?: string;
 }
 
 export class CreateRefundDto {
