@@ -10,6 +10,7 @@ import { orderBy } from '../../common/dto/pagination.dto.js';
 import { paginated, skipTake } from '../../common/utils/pagination.js';
 import { slugify } from '../../common/utils/text.js';
 import type { RequestContext } from '../../common/decorators/index.js';
+import { UploadsService } from '../uploads/uploads.service.js';
 import type {
   AddProductImageDto,
   CreateProductDto,
@@ -27,6 +28,7 @@ export class ProductsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly uploads: UploadsService,
   ) {}
 
   async list(q: ProductQueryDto, activeOnly: boolean) {
@@ -131,6 +133,7 @@ export class ProductsService {
   }
 
   async remove(id: string, ctx: RequestContext) {
+    const product = await this.getById(id);
     const [usedByBooking, usedByProductOrder] = await Promise.all([
       this.prisma.bookingItem.count({ where: { productId: id } }),
       this.prisma.productOrderItem.count({ where: { productId: id } }),
@@ -140,6 +143,38 @@ export class ProductsService {
       throw new ConflictException(
         'This product appears in orders. Deactivate it instead of deleting it.',
       );
+
+    const imageUrls = [...new Set(product.images.map((image) => image.url))];
+    if (imageUrls.length > 0) {
+      const [otherProductImages, serviceImages, categoryImages] =
+        await Promise.all([
+          this.prisma.productImage.findMany({
+            where: { url: { in: imageUrls }, productId: { not: id } },
+            select: { url: true },
+          }),
+          this.prisma.service.findMany({
+            where: { imageUrl: { in: imageUrls } },
+            select: { imageUrl: true },
+          }),
+          this.prisma.serviceCategory.findMany({
+            where: { imageUrl: { in: imageUrls } },
+            select: { imageUrl: true },
+          }),
+        ]);
+      const sharedUrls = new Set([
+        ...otherProductImages.map((image) => image.url),
+        ...serviceImages.flatMap((service) =>
+          service.imageUrl ? [service.imageUrl] : [],
+        ),
+        ...categoryImages.flatMap((category) =>
+          category.imageUrl ? [category.imageUrl] : [],
+        ),
+      ]);
+      await this.uploads.deleteStoredImages(
+        imageUrls.filter((url) => !sharedUrls.has(url)),
+      );
+    }
+
     await this.prisma.product.delete({ where: { id } });
     await this.audit.log(ctx, {
       action: 'product.deleted',
