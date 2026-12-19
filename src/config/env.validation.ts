@@ -88,6 +88,10 @@ export class Env {
   WHATSAPP_TEMPLATE_LANGUAGE?: string;
 
   // S3-compatible storage (AWS S3, Cloudflare R2, Backblaze B2, MinIO, …)
+  @IsOptional() @emptyToUndefined() @IsString() AWS_ENDPOINT_URL_S3?: string;
+  @IsOptional() @emptyToUndefined() @IsString() AWS_REGION?: string;
+  @IsOptional() @emptyToUndefined() @IsString() AWS_ACCESS_KEY_ID?: string;
+  @IsOptional() @emptyToUndefined() @IsString() AWS_SECRET_ACCESS_KEY?: string;
   @IsOptional() @emptyToUndefined() @IsString() S3_ENDPOINT?: string;
   @IsOptional() @emptyToUndefined() @IsString() S3_REGION?: string;
   @IsOptional() @emptyToUndefined() @IsString() S3_BUCKET?: string;

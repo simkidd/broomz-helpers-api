@@ -49,15 +49,25 @@ export class UploadsService {
     const get = <K extends keyof Env>(k: K) =>
       config.get(k, { infer: true }) as Env[K];
     this.bucket = get('S3_BUCKET');
-    this.publicUrl = get('S3_PUBLIC_URL')?.replace(/\/$/, '');
-    if (this.bucket && get('S3_ACCESS_KEY_ID') && get('S3_SECRET_ACCESS_KEY')) {
+    const neonEndpoint = get('AWS_ENDPOINT_URL_S3');
+    const endpoint = neonEndpoint ?? get('S3_ENDPOINT');
+    this.publicUrl =
+      get('S3_PUBLIC_URL')?.replace(/\/$/, '') ??
+      (neonEndpoint && this.bucket
+        ? `${neonEndpoint.replace(/\/$/, '')}/${this.bucket}`
+        : undefined);
+    const accessKeyId = get('AWS_ACCESS_KEY_ID') ?? get('S3_ACCESS_KEY_ID');
+    const secretAccessKey =
+      get('AWS_SECRET_ACCESS_KEY') ?? get('S3_SECRET_ACCESS_KEY');
+    if (this.bucket && accessKeyId && secretAccessKey) {
       this.client = new S3Client({
-        region: get('S3_REGION') ?? 'auto',
-        endpoint: get('S3_ENDPOINT'),
-        forcePathStyle: get('S3_FORCE_PATH_STYLE') === 'true',
+        region: get('AWS_REGION') ?? get('S3_REGION') ?? 'auto',
+        endpoint,
+        forcePathStyle:
+          Boolean(neonEndpoint) || get('S3_FORCE_PATH_STYLE') === 'true',
         credentials: {
-          accessKeyId: get('S3_ACCESS_KEY_ID')!,
-          secretAccessKey: get('S3_SECRET_ACCESS_KEY')!,
+          accessKeyId,
+          secretAccessKey,
         },
       });
     }
