@@ -15,7 +15,8 @@ import {
   Roles,
   type RequestContext,
 } from '../../common/decorators/index.js';
-import { ADMIN_ROLES, MANAGEMENT_ROLES } from '../../common/roles.js';
+import { MANAGEMENT_ROLES } from '../../common/roles.js';
+import { RoleName } from '../../generated/prisma/client.js';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto.js';
 import { ServiceCategoriesService } from './service-categories.service.js';
 
@@ -46,14 +47,14 @@ export class ServiceCategoriesController {
   }
 
   @ApiBearerAuth()
-  @Roles(...ADMIN_ROLES)
+  @Roles(RoleName.SUPER_ADMIN)
   @Post('admin/service-categories')
   create(@Body() dto: CreateCategoryDto, @Ctx() ctx: RequestContext) {
     return this.categories.create(dto, ctx);
   }
 
   @ApiBearerAuth()
-  @Roles(...ADMIN_ROLES)
+  @Roles(RoleName.SUPER_ADMIN)
   @Patch('admin/service-categories/:id')
   update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -64,7 +65,7 @@ export class ServiceCategoriesController {
   }
 
   @ApiBearerAuth()
-  @Roles(...ADMIN_ROLES)
+  @Roles(RoleName.SUPER_ADMIN)
   @Delete('admin/service-categories/:id')
   remove(@Param('id', ParseUUIDPipe) id: string, @Ctx() ctx: RequestContext) {
     return this.categories.remove(id, ctx);

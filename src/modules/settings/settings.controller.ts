@@ -6,7 +6,7 @@ import {
   Roles,
   type RequestContext,
 } from '../../common/decorators/index.js';
-import { ADMIN_ROLES, MANAGEMENT_ROLES } from '../../common/roles.js';
+import { RoleName } from '../../generated/prisma/client.js';
 import { UpdateSettingsDto } from './dto/settings.dto.js';
 import { SettingsService } from './settings.service.js';
 
@@ -26,7 +26,7 @@ export class SettingsController {
   }
 
   @ApiBearerAuth()
-  @Roles(...MANAGEMENT_ROLES)
+  @Roles(RoleName.SUPER_ADMIN)
   @Get('admin/settings')
   @ApiOperation({ summary: 'Full business settings' })
   get() {
@@ -34,9 +34,9 @@ export class SettingsController {
   }
 
   @ApiBearerAuth()
-  @Roles(...ADMIN_ROLES)
+  @Roles(RoleName.SUPER_ADMIN)
   @Patch('admin/settings')
-  @ApiOperation({ summary: 'Update business settings (Admin+)' })
+  @ApiOperation({ summary: 'Update business settings (Super Admin)' })
   update(@Body() dto: UpdateSettingsDto, @Ctx() ctx: RequestContext) {
     return this.settings.update(dto, ctx);
   }

@@ -32,7 +32,11 @@ export class DisabledWhatsAppProvider implements WhatsAppProvider {
     return false;
   }
   async send(): Promise<WhatsAppSendResult> {
-    return { status: 'SKIPPED', provider: this.name, error: 'WhatsApp provider not configured' };
+    return {
+      status: 'SKIPPED',
+      provider: this.name,
+      error: 'WhatsApp provider not configured',
+    };
   }
 }
 
@@ -61,27 +65,61 @@ export class MetaCloudWhatsAppProvider implements WhatsAppProvider {
             name: message.template.name,
             language: { code: message.template.language },
             components: message.template.params.length
-              ? [{ type: 'body', parameters: message.template.params.map((text) => ({ type: 'text', text })) }]
+              ? [
+                  {
+                    type: 'body',
+                    parameters: message.template.params.map((text) => ({
+                      type: 'text',
+                      text,
+                    })),
+                  },
+                ]
               : [],
           },
         }
-      : { messaging_product: 'whatsapp', to: message.to, type: 'text', text: { body: message.text, preview_url: false } };
+      : {
+          messaging_product: 'whatsapp',
+          to: message.to,
+          type: 'text',
+          text: { body: message.text, preview_url: false },
+        };
 
     try {
-      const res = await fetch(`https://graph.facebook.com/${this.apiVersion}/${this.phoneNumberId}/messages`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${this.accessToken}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(15_000),
-      });
-      const json = (await res.json().catch(() => ({}))) as { messages?: { id: string }[]; error?: { message?: string; code?: number } };
+      const res = await fetch(
+        `https://graph.facebook.com/${this.apiVersion}/${this.phoneNumberId}/messages`,
+        {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${this.accessToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
+          signal: AbortSignal.timeout(15_000),
+        },
+      );
+      const json = (await res.json().catch(() => ({}))) as {
+        messages?: { id: string }[];
+        error?: { message?: string; code?: number };
+      };
       if (!res.ok) {
-        return { status: 'FAILED', provider: this.name, error: `WhatsApp API ${res.status}: ${json.error?.message ?? 'request failed'}` };
+        return {
+          status: 'FAILED',
+          provider: this.name,
+          error: `WhatsApp API ${res.status}: ${json.error?.message ?? 'request failed'}`,
+        };
       }
-      return { status: 'SENT', provider: this.name, providerMessageId: json.messages?.[0]?.id };
+      return {
+        status: 'SENT',
+        provider: this.name,
+        providerMessageId: json.messages?.[0]?.id,
+      };
     } catch (err) {
       this.logger.warn(`WhatsApp request failed: ${(err as Error).message}`);
-      return { status: 'FAILED', provider: this.name, error: (err as Error).message };
+      return {
+        status: 'FAILED',
+        provider: this.name,
+        error: (err as Error).message,
+      };
     }
   }
 }

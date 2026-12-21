@@ -10,7 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { Ctx, Roles, type RequestContext } from '../../common/decorators/index.js';
-import { ADMIN_ROLES } from '../../common/roles.js';
+import { RoleName } from '../../generated/prisma/client.js';
 import {
   AdminResetPasswordDto,
   CreateUserDto,
@@ -21,7 +21,7 @@ import { UsersService } from './users.service.js';
 
 @ApiTags('Users')
 @ApiBearerAuth()
-@Roles(...ADMIN_ROLES)
+@Roles(RoleName.SUPER_ADMIN)
 @Controller('admin/users')
 export class UsersController {
   constructor(private readonly users: UsersService) {}

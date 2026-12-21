@@ -7,7 +7,7 @@ import {
 } from '@nestjs/swagger';
 import { IsOptional, IsString, IsUUID } from 'class-validator';
 import { Roles } from '../../common/decorators/index.js';
-import { ADMIN_ROLES } from '../../common/roles.js';
+import { RoleName } from '../../generated/prisma/client.js';
 import { PaginationQueryDto } from '../../common/dto/pagination.dto.js';
 import { paginated, skipTake } from '../../common/utils/pagination.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
@@ -22,7 +22,7 @@ class AuditLogQueryDto extends PaginationQueryDto {
 
 @ApiTags('Audit Logs')
 @ApiBearerAuth()
-@Roles(...ADMIN_ROLES)
+@Roles(RoleName.SUPER_ADMIN)
 @Controller('admin/audit-logs')
 export class AuditLogsController {
   constructor(private readonly prisma: PrismaService) {}
