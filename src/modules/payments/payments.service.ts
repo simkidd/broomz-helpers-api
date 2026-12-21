@@ -27,6 +27,7 @@ import {
 import { BookingsService } from '../bookings/bookings.service.js';
 import { applyStatus, paymentOptions } from '../bookings/booking-state.js';
 import { randomCode } from '../../common/utils/crypto.js';
+import { koboToNairaString } from '../../common/utils/money.js';
 import { orderBy } from '../../common/dto/pagination.dto.js';
 import { paginated, skipTake } from '../../common/utils/pagination.js';
 import type {
@@ -607,7 +608,7 @@ export class PaymentsService {
     const amount = dto.amountKobo ?? refundable;
     if (amount <= 0 || amount > refundable)
       throw new BadRequestException(
-        `Refundable amount remaining is ${refundable} kobo`,
+        `Refundable amount remaining is ${koboToNairaString(refundable)}`,
       );
 
     const refund = await this.prisma.refund.create({
