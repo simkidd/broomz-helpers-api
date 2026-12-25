@@ -460,6 +460,10 @@ model ProductOrder {
   deliveryAddress  String?
   deliveryCity     String?
   deliveryState    String?
+  deliveryDate     DateTime?
+  shippingOption   String?
+  shippingKobo     Int      @default(0)
+  paymentMethod    String?
   deliveryNotes    String?
   customerNotes    String?
   adminNotes       String?
@@ -721,6 +725,9 @@ model BusinessSettings {
   contactEmail         String?
   address              String?
   whatsappNumber       String? // only set once confirmed WhatsApp-enabled
+  bankName             String?
+  bankAccountName      String?
+  bankAccountNumber    String?
   timezone             String   @default("Africa/Lagos")
   currency             String   @default("NGN")
   defaultSlotMinutes   Int      @default(120)

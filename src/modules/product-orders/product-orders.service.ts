@@ -24,11 +24,13 @@ import { AuditService } from '../audit-logs/audit.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PaystackService } from '../paystack/paystack.service.js';
 import type {
+  ConfirmBankTransferDto,
   CreateProductOrderDto,
   LookupProductOrderDto,
   ProductOrderQueryDto,
   UpdateProductOrderDto,
 } from './dto/product-order.dto.js';
+import { getShippingOption, SHIPPING_OPTIONS } from './shipping.js';
 
 const include = {
   items: { orderBy: { createdAt: 'asc' } },
@@ -37,6 +39,7 @@ const include = {
     take: 1,
     select: {
       status: true,
+      amountRefundedKobo: true,
       expiresAt: true,
       authorizationUrl: true,
     },
@@ -87,8 +90,28 @@ export class ProductOrdersService {
     return order;
   }
 
+  private parseDeliveryDate(raw?: string): Date | null {
+    if (!raw) return null;
+    const date = new Date(raw);
+    if (Number.isNaN(date.getTime()))
+      throw new BadRequestException('Invalid delivery date');
+    const todayStart = new Date();
+    todayStart.setUTCHours(0, 0, 0, 0);
+    if (date < todayStart)
+      throw new BadRequestException('Delivery date cannot be in the past');
+    return date;
+  }
+
+  getShippingOptions() {
+    return SHIPPING_OPTIONS;
+  }
+
   private publicView(order: IncludedProductOrder) {
     const payment = order.payments[0];
+    const amountRefundedKobo = order.payments.reduce(
+      (sum, p) => sum + p.amountRefundedKobo,
+      0,
+    );
     return {
       id: order.id,
       reference: order.reference,
@@ -98,8 +121,13 @@ export class ProductOrdersService {
       deliveryAddress: order.deliveryAddress,
       deliveryCity: order.deliveryCity,
       deliveryState: order.deliveryState,
+      deliveryDate: order.deliveryDate,
+      shippingOption: order.shippingOption,
+      shippingKobo: order.shippingKobo,
+      paymentMethod: order.paymentMethod,
       deliveryNotes: order.deliveryNotes,
       quotedAmountKobo: order.quotedAmountKobo,
+      amountRefundedKobo,
       paymentStatus: payment?.status ?? null,
       paymentExpiresAt: payment?.expiresAt ?? null,
       paymentUrl:
@@ -123,6 +151,10 @@ export class ProductOrdersService {
     const { payments, ...orderData } = order;
     return {
       ...orderData,
+      amountRefundedKobo: payments.reduce(
+        (sum, p) => sum + p.amountRefundedKobo,
+        0,
+      ),
       paymentStatus: payments[0]?.status ?? null,
       paymentExpiresAt: payments[0]?.expiresAt ?? null,
       paymentUrl: null,
@@ -133,6 +165,8 @@ export class ProductOrdersService {
     const productIds = dto.items.map((item) => item.productId);
     if (new Set(productIds).size !== productIds.length)
       throw new BadRequestException('Each product can only be listed once');
+    const deliveryDate = this.parseDeliveryDate(dto.deliveryDate);
+    const shipping = getShippingOption(dto.shippingOption);
 
     const reference = await this.newReference();
     const order = await this.prisma.$transaction(async (tx) => {
@@ -179,6 +213,9 @@ export class ProductOrdersService {
           deliveryAddress: dto.deliveryAddress,
           deliveryCity: dto.deliveryCity,
           deliveryState: dto.deliveryState,
+          deliveryDate,
+          shippingOption: shipping?.id ?? null,
+          shippingKobo: shipping?.priceKobo ?? 0,
           deliveryNotes: dto.deliveryNotes,
           customerNotes: dto.customerNotes,
           items: { create: lines },
@@ -205,13 +242,18 @@ export class ProductOrdersService {
   }
 
   async checkout(dto: CreateProductOrderDto, ctx: RequestContext) {
+    const paymentMethod = dto.paymentMethod ?? 'PAYSTACK';
     const contactEmail = dto.contactEmail;
-    if (!contactEmail)
-      throw new BadRequestException('An email address is required for online payment');
+    if (paymentMethod === 'PAYSTACK' && !contactEmail)
+      throw new BadRequestException('An email address is required for Paystack payment');
 
     const productIds = dto.items.map((item) => item.productId);
     if (new Set(productIds).size !== productIds.length)
       throw new BadRequestException('Each product can only be listed once');
+    const deliveryDate = this.parseDeliveryDate(dto.deliveryDate);
+    const shipping =
+      getShippingOption(dto.shippingOption ?? 'STANDARD') ??
+      SHIPPING_OPTIONS[0];
 
     const reference = await this.newReference();
     const paymentReference = `BHP-${Date.now().toString(36).toUpperCase()}-${randomCode(6)}`;
@@ -262,10 +304,11 @@ export class ProductOrdersService {
           );
       }
 
-      const totalKobo = lines.reduce(
+      const itemsTotalKobo = lines.reduce(
         (total, line) => total + line.totalKobo,
         0,
       );
+      const totalKobo = itemsTotalKobo + shipping.priceKobo;
       if (!Number.isSafeInteger(totalKobo) || totalKobo <= 0)
         throw new BadRequestException('The order total is invalid');
 
@@ -273,6 +316,10 @@ export class ProductOrdersService {
       const order = await tx.productOrder.create({
         data: {
           reference,
+          status:
+            paymentMethod === 'BANK_TRANSFER'
+              ? ProductOrderStatus.AWAITING_CUSTOMER
+              : ProductOrderStatus.PENDING,
           customerId: customer.id,
           contactName: dto.contactName,
           contactEmail,
@@ -280,6 +327,10 @@ export class ProductOrdersService {
           deliveryAddress: dto.deliveryAddress,
           deliveryCity: dto.deliveryCity,
           deliveryState: dto.deliveryState,
+          deliveryDate,
+          shippingOption: shipping.id,
+          shippingKobo: shipping.priceKobo,
+          paymentMethod,
           deliveryNotes: dto.deliveryNotes,
           customerNotes: dto.customerNotes,
           quotedAmountKobo: totalKobo,
@@ -287,19 +338,59 @@ export class ProductOrdersService {
         },
         include,
       });
+      if (paymentMethod === 'BANK_TRANSFER') {
+        return { order, payment: null };
+      }
       const payment = await tx.payment.create({
         data: {
           productOrderId: order.id,
           reference: paymentReference,
           type: PaymentType.FULL,
           amountKobo: totalKobo,
-          customerEmail: contactEmail,
+          customerEmail: contactEmail!,
           expiresAt,
           metadata: { productOrderReference: order.reference },
         },
       });
       return { order, payment };
     });
+
+    if (paymentMethod === 'BANK_TRANSFER' || !created.payment) {
+      const settings = await this.prisma.businessSettings.findUnique({
+        where: { key: 'default' },
+      });
+      await this.audit.log(ctx, {
+        action: 'product-order.bank_transfer_selected',
+        entityType: 'ProductOrder',
+        entityId: created.order.id,
+        actorLabel: 'customer',
+        metadata: {
+          reference,
+          amountKobo: created.order.quotedAmountKobo,
+        },
+      });
+      await this.notifications.notifyProductOrderReceived({
+        id: created.order.id,
+        reference: created.order.reference,
+        customerId: created.order.customerId,
+        contactName: created.order.contactName,
+        contactEmail: created.order.contactEmail,
+      });
+      return {
+        order: this.publicView(created.order),
+        paymentMethod: 'BANK_TRANSFER' as const,
+        bankAccount:
+          settings?.bankName &&
+          settings?.bankAccountName &&
+          settings?.bankAccountNumber
+            ? {
+                bankName: settings.bankName,
+                accountName: settings.bankAccountName,
+                accountNumber: settings.bankAccountNumber,
+              }
+            : null,
+      };
+    }
 
     let payment: Awaited<ReturnType<PaystackService['initialize']>>;
     try {
@@ -309,7 +400,7 @@ export class ProductOrdersService {
         .trim()
         .replace(/\/$/, '');
       payment = await this.paystack.initialize({
-        email: contactEmail,
+        email: contactEmail!,
         amountKobo: created.payment.amountKobo,
         reference: created.payment.reference,
         callbackUrl: `${frontendUrl}/product-orders/confirmation?order=${encodeURIComponent(reference)}`,
@@ -429,6 +520,51 @@ export class ProductOrdersService {
         'No product order found for that reference and contact',
       );
     return this.publicView(order);
+  }
+
+  async confirmTransfer(dto: ConfirmBankTransferDto, ctx: RequestContext) {
+    const order = await this.findOrder(dto.reference);
+    if (!this.contactMatches(order, dto.contact))
+      throw new NotFoundException(
+        'No product order found for that reference and contact',
+      );
+    if (order.paymentMethod !== 'BANK_TRANSFER')
+      throw new BadRequestException(
+        'This order is not using bank transfer payment',
+      );
+    if (
+      order.status === ProductOrderStatus.UNDER_REVIEW ||
+      order.status === ProductOrderStatus.CONFIRMED ||
+      order.status === ProductOrderStatus.FULFILLED
+    ) {
+      return this.publicView(order);
+    }
+    if (order.status !== ProductOrderStatus.AWAITING_CUSTOMER)
+      throw new BadRequestException(
+        `Cannot confirm transfer for an order with status ${order.status}`,
+      );
+
+    const updated = await this.prisma.productOrder.update({
+      where: { id: order.id },
+      data: {
+        status: ProductOrderStatus.UNDER_REVIEW,
+        adminNotes: order.adminNotes
+          ? `${order.adminNotes}\nCustomer confirmed bank transfer.`
+          : 'Customer confirmed bank transfer.',
+      },
+      include,
+    });
+    await this.audit.log(ctx, {
+      action: 'product-order.transfer_submitted',
+      entityType: 'ProductOrder',
+      entityId: order.id,
+      actorLabel: 'customer',
+      metadata: {
+        reference: order.reference,
+        amountKobo: order.quotedAmountKobo,
+      },
+    });
+    return this.publicView(updated);
   }
 
   async myList(userId: string, q: ProductOrderQueryDto) {

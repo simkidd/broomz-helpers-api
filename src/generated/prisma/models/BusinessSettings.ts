@@ -53,6 +53,9 @@ export type BusinessSettingsMinAggregateOutputType = {
   contactEmail: string | null
   address: string | null
   whatsappNumber: string | null
+  bankName: string | null
+  bankAccountName: string | null
+  bankAccountNumber: string | null
   timezone: string | null
   currency: string | null
   defaultSlotMinutes: number | null
@@ -75,6 +78,9 @@ export type BusinessSettingsMaxAggregateOutputType = {
   contactEmail: string | null
   address: string | null
   whatsappNumber: string | null
+  bankName: string | null
+  bankAccountName: string | null
+  bankAccountNumber: string | null
   timezone: string | null
   currency: string | null
   defaultSlotMinutes: number | null
@@ -98,6 +104,9 @@ export type BusinessSettingsCountAggregateOutputType = {
   contactEmail: number
   address: number
   whatsappNumber: number
+  bankName: number
+  bankAccountName: number
+  bankAccountNumber: number
   timezone: number
   currency: number
   defaultSlotMinutes: number
@@ -138,6 +147,9 @@ export type BusinessSettingsMinAggregateInputType = {
   contactEmail?: true
   address?: true
   whatsappNumber?: true
+  bankName?: true
+  bankAccountName?: true
+  bankAccountNumber?: true
   timezone?: true
   currency?: true
   defaultSlotMinutes?: true
@@ -160,6 +172,9 @@ export type BusinessSettingsMaxAggregateInputType = {
   contactEmail?: true
   address?: true
   whatsappNumber?: true
+  bankName?: true
+  bankAccountName?: true
+  bankAccountNumber?: true
   timezone?: true
   currency?: true
   defaultSlotMinutes?: true
@@ -183,6 +198,9 @@ export type BusinessSettingsCountAggregateInputType = {
   contactEmail?: true
   address?: true
   whatsappNumber?: true
+  bankName?: true
+  bankAccountName?: true
+  bankAccountNumber?: true
   timezone?: true
   currency?: true
   defaultSlotMinutes?: true
@@ -293,6 +311,9 @@ export type BusinessSettingsGroupByOutputType = {
   contactEmail: string | null
   address: string | null
   whatsappNumber: string | null
+  bankName: string | null
+  bankAccountName: string | null
+  bankAccountNumber: string | null
   timezone: string
   currency: string
   defaultSlotMinutes: number
@@ -339,6 +360,9 @@ export type BusinessSettingsWhereInput = {
   contactEmail?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
   address?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
   whatsappNumber?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
+  bankName?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
+  bankAccountName?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
+  bankAccountNumber?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
   timezone?: Prisma.StringFilter<"BusinessSettings"> | string
   currency?: Prisma.StringFilter<"BusinessSettings"> | string
   defaultSlotMinutes?: Prisma.IntFilter<"BusinessSettings"> | number
@@ -362,6 +386,9 @@ export type BusinessSettingsOrderByWithRelationInput = {
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   whatsappNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankName?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   defaultSlotMinutes?: Prisma.SortOrder
@@ -388,6 +415,9 @@ export type BusinessSettingsWhereUniqueInput = Prisma.AtLeast<{
   contactEmail?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
   address?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
   whatsappNumber?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
+  bankName?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
+  bankAccountName?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
+  bankAccountNumber?: Prisma.StringNullableFilter<"BusinessSettings"> | string | null
   timezone?: Prisma.StringFilter<"BusinessSettings"> | string
   currency?: Prisma.StringFilter<"BusinessSettings"> | string
   defaultSlotMinutes?: Prisma.IntFilter<"BusinessSettings"> | number
@@ -411,6 +441,9 @@ export type BusinessSettingsOrderByWithAggregationInput = {
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   address?: Prisma.SortOrderInput | Prisma.SortOrder
   whatsappNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankName?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrderInput | Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrderInput | Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   defaultSlotMinutes?: Prisma.SortOrder
@@ -442,6 +475,9 @@ export type BusinessSettingsScalarWhereWithAggregatesInput = {
   contactEmail?: Prisma.StringNullableWithAggregatesFilter<"BusinessSettings"> | string | null
   address?: Prisma.StringNullableWithAggregatesFilter<"BusinessSettings"> | string | null
   whatsappNumber?: Prisma.StringNullableWithAggregatesFilter<"BusinessSettings"> | string | null
+  bankName?: Prisma.StringNullableWithAggregatesFilter<"BusinessSettings"> | string | null
+  bankAccountName?: Prisma.StringNullableWithAggregatesFilter<"BusinessSettings"> | string | null
+  bankAccountNumber?: Prisma.StringNullableWithAggregatesFilter<"BusinessSettings"> | string | null
   timezone?: Prisma.StringWithAggregatesFilter<"BusinessSettings"> | string
   currency?: Prisma.StringWithAggregatesFilter<"BusinessSettings"> | string
   defaultSlotMinutes?: Prisma.IntWithAggregatesFilter<"BusinessSettings"> | number
@@ -465,6 +501,9 @@ export type BusinessSettingsCreateInput = {
   contactEmail?: string | null
   address?: string | null
   whatsappNumber?: string | null
+  bankName?: string | null
+  bankAccountName?: string | null
+  bankAccountNumber?: string | null
   timezone?: string
   currency?: string
   defaultSlotMinutes?: number
@@ -488,6 +527,9 @@ export type BusinessSettingsUncheckedCreateInput = {
   contactEmail?: string | null
   address?: string | null
   whatsappNumber?: string | null
+  bankName?: string | null
+  bankAccountName?: string | null
+  bankAccountNumber?: string | null
   timezone?: string
   currency?: string
   defaultSlotMinutes?: number
@@ -511,6 +553,9 @@ export type BusinessSettingsUpdateInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   defaultSlotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
@@ -534,6 +579,9 @@ export type BusinessSettingsUncheckedUpdateInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   defaultSlotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
@@ -557,6 +605,9 @@ export type BusinessSettingsCreateManyInput = {
   contactEmail?: string | null
   address?: string | null
   whatsappNumber?: string | null
+  bankName?: string | null
+  bankAccountName?: string | null
+  bankAccountNumber?: string | null
   timezone?: string
   currency?: string
   defaultSlotMinutes?: number
@@ -580,6 +631,9 @@ export type BusinessSettingsUpdateManyMutationInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   defaultSlotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
@@ -603,6 +657,9 @@ export type BusinessSettingsUncheckedUpdateManyInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   whatsappNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bankAccountNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   timezone?: Prisma.StringFieldUpdateOperationsInput | string
   currency?: Prisma.StringFieldUpdateOperationsInput | string
   defaultSlotMinutes?: Prisma.IntFieldUpdateOperationsInput | number
@@ -626,6 +683,9 @@ export type BusinessSettingsCountOrderByAggregateInput = {
   contactEmail?: Prisma.SortOrder
   address?: Prisma.SortOrder
   whatsappNumber?: Prisma.SortOrder
+  bankName?: Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   defaultSlotMinutes?: Prisma.SortOrder
@@ -656,6 +716,9 @@ export type BusinessSettingsMaxOrderByAggregateInput = {
   contactEmail?: Prisma.SortOrder
   address?: Prisma.SortOrder
   whatsappNumber?: Prisma.SortOrder
+  bankName?: Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   defaultSlotMinutes?: Prisma.SortOrder
@@ -678,6 +741,9 @@ export type BusinessSettingsMinOrderByAggregateInput = {
   contactEmail?: Prisma.SortOrder
   address?: Prisma.SortOrder
   whatsappNumber?: Prisma.SortOrder
+  bankName?: Prisma.SortOrder
+  bankAccountName?: Prisma.SortOrder
+  bankAccountNumber?: Prisma.SortOrder
   timezone?: Prisma.SortOrder
   currency?: Prisma.SortOrder
   defaultSlotMinutes?: Prisma.SortOrder
@@ -720,6 +786,9 @@ export type BusinessSettingsSelect<ExtArgs extends runtime.Types.Extensions.Inte
   contactEmail?: boolean
   address?: boolean
   whatsappNumber?: boolean
+  bankName?: boolean
+  bankAccountName?: boolean
+  bankAccountNumber?: boolean
   timezone?: boolean
   currency?: boolean
   defaultSlotMinutes?: boolean
@@ -743,6 +812,9 @@ export type BusinessSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   contactEmail?: boolean
   address?: boolean
   whatsappNumber?: boolean
+  bankName?: boolean
+  bankAccountName?: boolean
+  bankAccountNumber?: boolean
   timezone?: boolean
   currency?: boolean
   defaultSlotMinutes?: boolean
@@ -766,6 +838,9 @@ export type BusinessSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   contactEmail?: boolean
   address?: boolean
   whatsappNumber?: boolean
+  bankName?: boolean
+  bankAccountName?: boolean
+  bankAccountNumber?: boolean
   timezone?: boolean
   currency?: boolean
   defaultSlotMinutes?: boolean
@@ -789,6 +864,9 @@ export type BusinessSettingsSelectScalar = {
   contactEmail?: boolean
   address?: boolean
   whatsappNumber?: boolean
+  bankName?: boolean
+  bankAccountName?: boolean
+  bankAccountNumber?: boolean
   timezone?: boolean
   currency?: boolean
   defaultSlotMinutes?: boolean
@@ -800,7 +878,7 @@ export type BusinessSettingsSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BusinessSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "businessName" | "brandName" | "tagline" | "phones" | "instagramHandle" | "tiktokHandle" | "contactEmail" | "address" | "whatsappNumber" | "timezone" | "currency" | "defaultSlotMinutes" | "defaultBufferMinutes" | "minNoticeHours" | "maxAdvanceDays" | "reminderHoursBefore" | "createdAt" | "updatedAt", ExtArgs["result"]["businessSettings"]>
+export type BusinessSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "businessName" | "brandName" | "tagline" | "phones" | "instagramHandle" | "tiktokHandle" | "contactEmail" | "address" | "whatsappNumber" | "bankName" | "bankAccountName" | "bankAccountNumber" | "timezone" | "currency" | "defaultSlotMinutes" | "defaultBufferMinutes" | "minNoticeHours" | "maxAdvanceDays" | "reminderHoursBefore" | "createdAt" | "updatedAt", ExtArgs["result"]["businessSettings"]>
 
 export type $BusinessSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BusinessSettings"
@@ -817,6 +895,9 @@ export type $BusinessSettingsPayload<ExtArgs extends runtime.Types.Extensions.In
     contactEmail: string | null
     address: string | null
     whatsappNumber: string | null
+    bankName: string | null
+    bankAccountName: string | null
+    bankAccountNumber: string | null
     timezone: string
     currency: string
     defaultSlotMinutes: number
@@ -1260,6 +1341,9 @@ export interface BusinessSettingsFieldRefs {
   readonly contactEmail: Prisma.FieldRef<"BusinessSettings", 'String'>
   readonly address: Prisma.FieldRef<"BusinessSettings", 'String'>
   readonly whatsappNumber: Prisma.FieldRef<"BusinessSettings", 'String'>
+  readonly bankName: Prisma.FieldRef<"BusinessSettings", 'String'>
+  readonly bankAccountName: Prisma.FieldRef<"BusinessSettings", 'String'>
+  readonly bankAccountNumber: Prisma.FieldRef<"BusinessSettings", 'String'>
   readonly timezone: Prisma.FieldRef<"BusinessSettings", 'String'>
   readonly currency: Prisma.FieldRef<"BusinessSettings", 'String'>
   readonly defaultSlotMinutes: Prisma.FieldRef<"BusinessSettings", 'Int'>

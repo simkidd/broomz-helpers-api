@@ -232,6 +232,7 @@ export class PaymentsService {
       type: fresh.type,
       status: fresh.status,
       amountKobo: fresh.amountKobo,
+      amountRefundedKobo: fresh.amountRefundedKobo,
       currency: fresh.currency,
       paidAt: fresh.paidAt,
       gatewayResponse: fresh.gatewayResponse,

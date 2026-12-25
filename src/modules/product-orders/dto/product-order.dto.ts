@@ -4,8 +4,10 @@ import {
   ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsDateString,
   IsEmail,
   IsEnum,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -23,6 +25,7 @@ import {
   Sanitize,
 } from '../../../common/decorators/index.js';
 import { PaginationQueryDto } from '../../../common/dto/pagination.dto.js';
+import { SHIPPING_OPTION_IDS } from '../shipping.js';
 
 export class ProductOrderItemInputDto {
   @ApiProperty() @IsUUID() productId!: string;
@@ -72,6 +75,21 @@ export class CreateProductOrderDto {
   @Sanitize(100)
   deliveryState?: string;
 
+  @ApiPropertyOptional({ example: '2026-12-28' })
+  @IsOptional()
+  @IsDateString()
+  deliveryDate?: string;
+
+  @ApiPropertyOptional({ enum: SHIPPING_OPTION_IDS })
+  @IsOptional()
+  @IsIn(SHIPPING_OPTION_IDS)
+  shippingOption?: string;
+
+  @ApiPropertyOptional({ enum: ['PAYSTACK', 'BANK_TRANSFER'] })
+  @IsOptional()
+  @IsIn(['PAYSTACK', 'BANK_TRANSFER'])
+  paymentMethod?: 'PAYSTACK' | 'BANK_TRANSFER';
+
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
@@ -108,6 +126,8 @@ export class LookupProductOrderDto {
   @MaxLength(120)
   contact!: string;
 }
+
+export class ConfirmBankTransferDto extends LookupProductOrderDto {}
 
 export class ProductOrderQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: ProductOrderStatus })

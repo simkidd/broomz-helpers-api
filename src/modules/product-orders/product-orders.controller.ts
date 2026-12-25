@@ -21,6 +21,7 @@ import {
 } from '../../common/decorators/index.js';
 import { MANAGEMENT_ROLES } from '../../common/roles.js';
 import {
+  ConfirmBankTransferDto,
   CreateProductOrderDto,
   LookupProductOrderDto,
   ProductOrderQueryDto,
@@ -32,6 +33,13 @@ import { ProductOrdersService } from './product-orders.service.js';
 @Controller()
 export class ProductOrdersController {
   constructor(private readonly orders: ProductOrdersService) {}
+
+  @Public()
+  @Get('product-orders/shipping-options')
+  @ApiOperation({ summary: 'List available product shipping options and prices (public)' })
+  shippingOptions() {
+    return this.orders.getShippingOptions();
+  }
 
   @Public()
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
@@ -55,6 +63,17 @@ export class ProductOrdersController {
   @ApiOperation({ summary: 'Look up a product order by reference and contact' })
   lookup(@Body() dto: LookupProductOrderDto) {
     return this.orders.lookup(dto);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('product-orders/confirm-transfer')
+  @ApiOperation({ summary: 'Confirm customer has made a bank transfer for an order' })
+  confirmTransfer(
+    @Body() dto: ConfirmBankTransferDto,
+    @Ctx() ctx: RequestContext,
+  ) {
+    return this.orders.confirmTransfer(dto, ctx);
   }
 
   @ApiBearerAuth()
