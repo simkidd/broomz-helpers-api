@@ -181,6 +181,7 @@ export class BookingsService {
       quotedAmountKobo: b.quotedAmountKobo,
       depositRequiredKobo: b.depositRequiredKobo,
       amountPaidKobo: b.amountPaidKobo,
+      amountRefundedKobo: b.amountRefundedKobo,
       balanceKobo:
         b.quotedAmountKobo === null
           ? null
@@ -208,6 +209,7 @@ export class BookingsService {
         type: p.type,
         status: p.status,
         amountKobo: p.amountKobo,
+        amountRefundedKobo: p.amountRefundedKobo,
         paidAt: p.paidAt,
       })),
       createdAt: b.createdAt,

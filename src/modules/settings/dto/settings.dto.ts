@@ -104,6 +104,24 @@ export class UpdateSettingsDto {
   maxAdvanceDays?: number;
   @ApiPropertyOptional()
   @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  @Sanitize(80)
+  bankName?: string | null;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  @Sanitize(120)
+  bankAccountName?: string | null;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(30)
+  @Sanitize(30)
+  bankAccountNumber?: string | null;
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsInt()
   @Min(1)
   @Max(168)

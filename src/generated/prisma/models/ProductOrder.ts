@@ -27,10 +27,12 @@ export type AggregateProductOrder = {
 }
 
 export type ProductOrderAvgAggregateOutputType = {
+  shippingKobo: number | null
   quotedAmountKobo: number | null
 }
 
 export type ProductOrderSumAggregateOutputType = {
+  shippingKobo: number | null
   quotedAmountKobo: number | null
 }
 
@@ -45,6 +47,10 @@ export type ProductOrderMinAggregateOutputType = {
   deliveryAddress: string | null
   deliveryCity: string | null
   deliveryState: string | null
+  deliveryDate: Date | null
+  shippingOption: string | null
+  shippingKobo: number | null
+  paymentMethod: string | null
   deliveryNotes: string | null
   customerNotes: string | null
   adminNotes: string | null
@@ -64,6 +70,10 @@ export type ProductOrderMaxAggregateOutputType = {
   deliveryAddress: string | null
   deliveryCity: string | null
   deliveryState: string | null
+  deliveryDate: Date | null
+  shippingOption: string | null
+  shippingKobo: number | null
+  paymentMethod: string | null
   deliveryNotes: string | null
   customerNotes: string | null
   adminNotes: string | null
@@ -83,6 +93,10 @@ export type ProductOrderCountAggregateOutputType = {
   deliveryAddress: number
   deliveryCity: number
   deliveryState: number
+  deliveryDate: number
+  shippingOption: number
+  shippingKobo: number
+  paymentMethod: number
   deliveryNotes: number
   customerNotes: number
   adminNotes: number
@@ -94,10 +108,12 @@ export type ProductOrderCountAggregateOutputType = {
 
 
 export type ProductOrderAvgAggregateInputType = {
+  shippingKobo?: true
   quotedAmountKobo?: true
 }
 
 export type ProductOrderSumAggregateInputType = {
+  shippingKobo?: true
   quotedAmountKobo?: true
 }
 
@@ -112,6 +128,10 @@ export type ProductOrderMinAggregateInputType = {
   deliveryAddress?: true
   deliveryCity?: true
   deliveryState?: true
+  deliveryDate?: true
+  shippingOption?: true
+  shippingKobo?: true
+  paymentMethod?: true
   deliveryNotes?: true
   customerNotes?: true
   adminNotes?: true
@@ -131,6 +151,10 @@ export type ProductOrderMaxAggregateInputType = {
   deliveryAddress?: true
   deliveryCity?: true
   deliveryState?: true
+  deliveryDate?: true
+  shippingOption?: true
+  shippingKobo?: true
+  paymentMethod?: true
   deliveryNotes?: true
   customerNotes?: true
   adminNotes?: true
@@ -150,6 +174,10 @@ export type ProductOrderCountAggregateInputType = {
   deliveryAddress?: true
   deliveryCity?: true
   deliveryState?: true
+  deliveryDate?: true
+  shippingOption?: true
+  shippingKobo?: true
+  paymentMethod?: true
   deliveryNotes?: true
   customerNotes?: true
   adminNotes?: true
@@ -256,6 +284,10 @@ export type ProductOrderGroupByOutputType = {
   deliveryAddress: string | null
   deliveryCity: string | null
   deliveryState: string | null
+  deliveryDate: Date | null
+  shippingOption: string | null
+  shippingKobo: number
+  paymentMethod: string | null
   deliveryNotes: string | null
   customerNotes: string | null
   adminNotes: string | null
@@ -298,6 +330,10 @@ export type ProductOrderWhereInput = {
   deliveryAddress?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   deliveryCity?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   deliveryState?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
+  deliveryDate?: Prisma.DateTimeNullableFilter<"ProductOrder"> | Date | string | null
+  shippingOption?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
+  shippingKobo?: Prisma.IntFilter<"ProductOrder"> | number
+  paymentMethod?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   deliveryNotes?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   customerNotes?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   adminNotes?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
@@ -321,6 +357,10 @@ export type ProductOrderOrderByWithRelationInput = {
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryCity?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryState?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingOption?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingKobo?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   customerNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -347,6 +387,10 @@ export type ProductOrderWhereUniqueInput = Prisma.AtLeast<{
   deliveryAddress?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   deliveryCity?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   deliveryState?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
+  deliveryDate?: Prisma.DateTimeNullableFilter<"ProductOrder"> | Date | string | null
+  shippingOption?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
+  shippingKobo?: Prisma.IntFilter<"ProductOrder"> | number
+  paymentMethod?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   deliveryNotes?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   customerNotes?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   adminNotes?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
@@ -370,6 +414,10 @@ export type ProductOrderOrderByWithAggregationInput = {
   deliveryAddress?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryCity?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryState?: Prisma.SortOrderInput | Prisma.SortOrder
+  deliveryDate?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingOption?: Prisma.SortOrderInput | Prisma.SortOrder
+  shippingKobo?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrderInput | Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   customerNotes?: Prisma.SortOrderInput | Prisma.SortOrder
   adminNotes?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -397,6 +445,10 @@ export type ProductOrderScalarWhereWithAggregatesInput = {
   deliveryAddress?: Prisma.StringNullableWithAggregatesFilter<"ProductOrder"> | string | null
   deliveryCity?: Prisma.StringNullableWithAggregatesFilter<"ProductOrder"> | string | null
   deliveryState?: Prisma.StringNullableWithAggregatesFilter<"ProductOrder"> | string | null
+  deliveryDate?: Prisma.DateTimeNullableWithAggregatesFilter<"ProductOrder"> | Date | string | null
+  shippingOption?: Prisma.StringNullableWithAggregatesFilter<"ProductOrder"> | string | null
+  shippingKobo?: Prisma.IntWithAggregatesFilter<"ProductOrder"> | number
+  paymentMethod?: Prisma.StringNullableWithAggregatesFilter<"ProductOrder"> | string | null
   deliveryNotes?: Prisma.StringNullableWithAggregatesFilter<"ProductOrder"> | string | null
   customerNotes?: Prisma.StringNullableWithAggregatesFilter<"ProductOrder"> | string | null
   adminNotes?: Prisma.StringNullableWithAggregatesFilter<"ProductOrder"> | string | null
@@ -415,6 +467,10 @@ export type ProductOrderCreateInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -438,6 +494,10 @@ export type ProductOrderUncheckedCreateInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -459,6 +519,10 @@ export type ProductOrderUpdateInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -482,6 +546,10 @@ export type ProductOrderUncheckedUpdateInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -504,6 +572,10 @@ export type ProductOrderCreateManyInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -522,6 +594,10 @@ export type ProductOrderUpdateManyMutationInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -541,6 +617,10 @@ export type ProductOrderUncheckedUpdateManyInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -570,6 +650,10 @@ export type ProductOrderCountOrderByAggregateInput = {
   deliveryAddress?: Prisma.SortOrder
   deliveryCity?: Prisma.SortOrder
   deliveryState?: Prisma.SortOrder
+  deliveryDate?: Prisma.SortOrder
+  shippingOption?: Prisma.SortOrder
+  shippingKobo?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrder
   customerNotes?: Prisma.SortOrder
   adminNotes?: Prisma.SortOrder
@@ -579,6 +663,7 @@ export type ProductOrderCountOrderByAggregateInput = {
 }
 
 export type ProductOrderAvgOrderByAggregateInput = {
+  shippingKobo?: Prisma.SortOrder
   quotedAmountKobo?: Prisma.SortOrder
 }
 
@@ -593,6 +678,10 @@ export type ProductOrderMaxOrderByAggregateInput = {
   deliveryAddress?: Prisma.SortOrder
   deliveryCity?: Prisma.SortOrder
   deliveryState?: Prisma.SortOrder
+  deliveryDate?: Prisma.SortOrder
+  shippingOption?: Prisma.SortOrder
+  shippingKobo?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrder
   customerNotes?: Prisma.SortOrder
   adminNotes?: Prisma.SortOrder
@@ -612,6 +701,10 @@ export type ProductOrderMinOrderByAggregateInput = {
   deliveryAddress?: Prisma.SortOrder
   deliveryCity?: Prisma.SortOrder
   deliveryState?: Prisma.SortOrder
+  deliveryDate?: Prisma.SortOrder
+  shippingOption?: Prisma.SortOrder
+  shippingKobo?: Prisma.SortOrder
+  paymentMethod?: Prisma.SortOrder
   deliveryNotes?: Prisma.SortOrder
   customerNotes?: Prisma.SortOrder
   adminNotes?: Prisma.SortOrder
@@ -621,6 +714,7 @@ export type ProductOrderMinOrderByAggregateInput = {
 }
 
 export type ProductOrderSumOrderByAggregateInput = {
+  shippingKobo?: Prisma.SortOrder
   quotedAmountKobo?: Prisma.SortOrder
 }
 
@@ -736,6 +830,10 @@ export type ProductOrderCreateWithoutCustomerInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -757,6 +855,10 @@ export type ProductOrderUncheckedCreateWithoutCustomerInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -808,6 +910,10 @@ export type ProductOrderScalarWhereInput = {
   deliveryAddress?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   deliveryCity?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   deliveryState?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
+  deliveryDate?: Prisma.DateTimeNullableFilter<"ProductOrder"> | Date | string | null
+  shippingOption?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
+  shippingKobo?: Prisma.IntFilter<"ProductOrder"> | number
+  paymentMethod?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   deliveryNotes?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   customerNotes?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
   adminNotes?: Prisma.StringNullableFilter<"ProductOrder"> | string | null
@@ -826,6 +932,10 @@ export type ProductOrderCreateWithoutItemsInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -848,6 +958,10 @@ export type ProductOrderUncheckedCreateWithoutItemsInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -884,6 +998,10 @@ export type ProductOrderUpdateWithoutItemsInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -906,6 +1024,10 @@ export type ProductOrderUncheckedUpdateWithoutItemsInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -926,6 +1048,10 @@ export type ProductOrderCreateWithoutPaymentsInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -948,6 +1074,10 @@ export type ProductOrderUncheckedCreateWithoutPaymentsInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -984,6 +1114,10 @@ export type ProductOrderUpdateWithoutPaymentsInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1006,6 +1140,10 @@ export type ProductOrderUncheckedUpdateWithoutPaymentsInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1026,6 +1164,10 @@ export type ProductOrderCreateWithoutNotificationsInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -1048,6 +1190,10 @@ export type ProductOrderUncheckedCreateWithoutNotificationsInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -1084,6 +1230,10 @@ export type ProductOrderUpdateWithoutNotificationsInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1106,6 +1256,10 @@ export type ProductOrderUncheckedUpdateWithoutNotificationsInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1126,6 +1280,10 @@ export type ProductOrderCreateManyCustomerInput = {
   deliveryAddress?: string | null
   deliveryCity?: string | null
   deliveryState?: string | null
+  deliveryDate?: Date | string | null
+  shippingOption?: string | null
+  shippingKobo?: number
+  paymentMethod?: string | null
   deliveryNotes?: string | null
   customerNotes?: string | null
   adminNotes?: string | null
@@ -1144,6 +1302,10 @@ export type ProductOrderUpdateWithoutCustomerInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1165,6 +1327,10 @@ export type ProductOrderUncheckedUpdateWithoutCustomerInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1186,6 +1352,10 @@ export type ProductOrderUncheckedUpdateManyWithoutCustomerInput = {
   deliveryAddress?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryCity?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryState?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deliveryDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  shippingOption?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  shippingKobo?: Prisma.IntFieldUpdateOperationsInput | number
+  paymentMethod?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   deliveryNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   adminNotes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1254,6 +1424,10 @@ export type ProductOrderSelect<ExtArgs extends runtime.Types.Extensions.Internal
   deliveryAddress?: boolean
   deliveryCity?: boolean
   deliveryState?: boolean
+  deliveryDate?: boolean
+  shippingOption?: boolean
+  shippingKobo?: boolean
+  paymentMethod?: boolean
   deliveryNotes?: boolean
   customerNotes?: boolean
   adminNotes?: boolean
@@ -1278,6 +1452,10 @@ export type ProductOrderSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   deliveryAddress?: boolean
   deliveryCity?: boolean
   deliveryState?: boolean
+  deliveryDate?: boolean
+  shippingOption?: boolean
+  shippingKobo?: boolean
+  paymentMethod?: boolean
   deliveryNotes?: boolean
   customerNotes?: boolean
   adminNotes?: boolean
@@ -1298,6 +1476,10 @@ export type ProductOrderSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   deliveryAddress?: boolean
   deliveryCity?: boolean
   deliveryState?: boolean
+  deliveryDate?: boolean
+  shippingOption?: boolean
+  shippingKobo?: boolean
+  paymentMethod?: boolean
   deliveryNotes?: boolean
   customerNotes?: boolean
   adminNotes?: boolean
@@ -1318,6 +1500,10 @@ export type ProductOrderSelectScalar = {
   deliveryAddress?: boolean
   deliveryCity?: boolean
   deliveryState?: boolean
+  deliveryDate?: boolean
+  shippingOption?: boolean
+  shippingKobo?: boolean
+  paymentMethod?: boolean
   deliveryNotes?: boolean
   customerNotes?: boolean
   adminNotes?: boolean
@@ -1326,7 +1512,7 @@ export type ProductOrderSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProductOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reference" | "status" | "customerId" | "contactName" | "contactEmail" | "contactPhone" | "deliveryAddress" | "deliveryCity" | "deliveryState" | "deliveryNotes" | "customerNotes" | "adminNotes" | "quotedAmountKobo" | "createdAt" | "updatedAt", ExtArgs["result"]["productOrder"]>
+export type ProductOrderOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reference" | "status" | "customerId" | "contactName" | "contactEmail" | "contactPhone" | "deliveryAddress" | "deliveryCity" | "deliveryState" | "deliveryDate" | "shippingOption" | "shippingKobo" | "paymentMethod" | "deliveryNotes" | "customerNotes" | "adminNotes" | "quotedAmountKobo" | "createdAt" | "updatedAt", ExtArgs["result"]["productOrder"]>
 export type ProductOrderInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CustomerDefaultArgs<ExtArgs>
   items?: boolean | Prisma.ProductOrder$itemsArgs<ExtArgs>
@@ -1360,6 +1546,10 @@ export type $ProductOrderPayload<ExtArgs extends runtime.Types.Extensions.Intern
     deliveryAddress: string | null
     deliveryCity: string | null
     deliveryState: string | null
+    deliveryDate: Date | null
+    shippingOption: string | null
+    shippingKobo: number
+    paymentMethod: string | null
     deliveryNotes: string | null
     customerNotes: string | null
     adminNotes: string | null
@@ -1803,6 +1993,10 @@ export interface ProductOrderFieldRefs {
   readonly deliveryAddress: Prisma.FieldRef<"ProductOrder", 'String'>
   readonly deliveryCity: Prisma.FieldRef<"ProductOrder", 'String'>
   readonly deliveryState: Prisma.FieldRef<"ProductOrder", 'String'>
+  readonly deliveryDate: Prisma.FieldRef<"ProductOrder", 'DateTime'>
+  readonly shippingOption: Prisma.FieldRef<"ProductOrder", 'String'>
+  readonly shippingKobo: Prisma.FieldRef<"ProductOrder", 'Int'>
+  readonly paymentMethod: Prisma.FieldRef<"ProductOrder", 'String'>
   readonly deliveryNotes: Prisma.FieldRef<"ProductOrder", 'String'>
   readonly customerNotes: Prisma.FieldRef<"ProductOrder", 'String'>
   readonly adminNotes: Prisma.FieldRef<"ProductOrder", 'String'>

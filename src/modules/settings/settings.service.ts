@@ -50,6 +50,14 @@ export class SettingsService {
       currency: s.currency,
       minNoticeHours: s.minNoticeHours,
       maxAdvanceDays: s.maxAdvanceDays,
+      bankAccount:
+        s.bankName && s.bankAccountName && s.bankAccountNumber
+          ? {
+              bankName: s.bankName,
+              accountName: s.bankAccountName,
+              accountNumber: s.bankAccountNumber,
+            }
+          : null,
     };
   }
 
