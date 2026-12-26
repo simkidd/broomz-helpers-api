@@ -251,6 +251,7 @@ export type ServiceCategoryWhereInput = {
   services?: Prisma.ServiceListRelationFilter
   products?: Prisma.ProductListRelationFilter
   enquiries?: Prisma.EnquiryListRelationFilter
+  portfolioItems?: Prisma.PortfolioItemListRelationFilter
 }
 
 export type ServiceCategoryOrderByWithRelationInput = {
@@ -266,6 +267,7 @@ export type ServiceCategoryOrderByWithRelationInput = {
   services?: Prisma.ServiceOrderByRelationAggregateInput
   products?: Prisma.ProductOrderByRelationAggregateInput
   enquiries?: Prisma.EnquiryOrderByRelationAggregateInput
+  portfolioItems?: Prisma.PortfolioItemOrderByRelationAggregateInput
 }
 
 export type ServiceCategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -284,6 +286,7 @@ export type ServiceCategoryWhereUniqueInput = Prisma.AtLeast<{
   services?: Prisma.ServiceListRelationFilter
   products?: Prisma.ProductListRelationFilter
   enquiries?: Prisma.EnquiryListRelationFilter
+  portfolioItems?: Prisma.PortfolioItemListRelationFilter
 }, "id" | "name" | "slug">
 
 export type ServiceCategoryOrderByWithAggregationInput = {
@@ -331,6 +334,7 @@ export type ServiceCategoryCreateInput = {
   services?: Prisma.ServiceCreateNestedManyWithoutCategoryInput
   products?: Prisma.ProductCreateNestedManyWithoutCategoryInput
   enquiries?: Prisma.EnquiryCreateNestedManyWithoutCategoryInput
+  portfolioItems?: Prisma.PortfolioItemCreateNestedManyWithoutCategoryInput
 }
 
 export type ServiceCategoryUncheckedCreateInput = {
@@ -346,6 +350,7 @@ export type ServiceCategoryUncheckedCreateInput = {
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutCategoryInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutCategoryInput
   enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutCategoryInput
+  portfolioItems?: Prisma.PortfolioItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type ServiceCategoryUpdateInput = {
@@ -361,6 +366,7 @@ export type ServiceCategoryUpdateInput = {
   services?: Prisma.ServiceUpdateManyWithoutCategoryNestedInput
   products?: Prisma.ProductUpdateManyWithoutCategoryNestedInput
   enquiries?: Prisma.EnquiryUpdateManyWithoutCategoryNestedInput
+  portfolioItems?: Prisma.PortfolioItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type ServiceCategoryUncheckedUpdateInput = {
@@ -376,6 +382,7 @@ export type ServiceCategoryUncheckedUpdateInput = {
   services?: Prisma.ServiceUncheckedUpdateManyWithoutCategoryNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutCategoryNestedInput
   enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutCategoryNestedInput
+  portfolioItems?: Prisma.PortfolioItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type ServiceCategoryCreateManyInput = {
@@ -522,6 +529,22 @@ export type ServiceCategoryUpdateOneWithoutEnquiriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceCategoryUpdateToOneWithWhereWithoutEnquiriesInput, Prisma.ServiceCategoryUpdateWithoutEnquiriesInput>, Prisma.ServiceCategoryUncheckedUpdateWithoutEnquiriesInput>
 }
 
+export type ServiceCategoryCreateNestedOneWithoutPortfolioItemsInput = {
+  create?: Prisma.XOR<Prisma.ServiceCategoryCreateWithoutPortfolioItemsInput, Prisma.ServiceCategoryUncheckedCreateWithoutPortfolioItemsInput>
+  connectOrCreate?: Prisma.ServiceCategoryCreateOrConnectWithoutPortfolioItemsInput
+  connect?: Prisma.ServiceCategoryWhereUniqueInput
+}
+
+export type ServiceCategoryUpdateOneWithoutPortfolioItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.ServiceCategoryCreateWithoutPortfolioItemsInput, Prisma.ServiceCategoryUncheckedCreateWithoutPortfolioItemsInput>
+  connectOrCreate?: Prisma.ServiceCategoryCreateOrConnectWithoutPortfolioItemsInput
+  upsert?: Prisma.ServiceCategoryUpsertWithoutPortfolioItemsInput
+  disconnect?: Prisma.ServiceCategoryWhereInput | boolean
+  delete?: Prisma.ServiceCategoryWhereInput | boolean
+  connect?: Prisma.ServiceCategoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServiceCategoryUpdateToOneWithWhereWithoutPortfolioItemsInput, Prisma.ServiceCategoryUpdateWithoutPortfolioItemsInput>, Prisma.ServiceCategoryUncheckedUpdateWithoutPortfolioItemsInput>
+}
+
 export type ServiceCategoryCreateWithoutServicesInput = {
   id?: string
   name: string
@@ -534,6 +557,7 @@ export type ServiceCategoryCreateWithoutServicesInput = {
   updatedAt?: Date | string
   products?: Prisma.ProductCreateNestedManyWithoutCategoryInput
   enquiries?: Prisma.EnquiryCreateNestedManyWithoutCategoryInput
+  portfolioItems?: Prisma.PortfolioItemCreateNestedManyWithoutCategoryInput
 }
 
 export type ServiceCategoryUncheckedCreateWithoutServicesInput = {
@@ -548,6 +572,7 @@ export type ServiceCategoryUncheckedCreateWithoutServicesInput = {
   updatedAt?: Date | string
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutCategoryInput
   enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutCategoryInput
+  portfolioItems?: Prisma.PortfolioItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type ServiceCategoryCreateOrConnectWithoutServicesInput = {
@@ -578,6 +603,7 @@ export type ServiceCategoryUpdateWithoutServicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUpdateManyWithoutCategoryNestedInput
   enquiries?: Prisma.EnquiryUpdateManyWithoutCategoryNestedInput
+  portfolioItems?: Prisma.PortfolioItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type ServiceCategoryUncheckedUpdateWithoutServicesInput = {
@@ -592,6 +618,7 @@ export type ServiceCategoryUncheckedUpdateWithoutServicesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   products?: Prisma.ProductUncheckedUpdateManyWithoutCategoryNestedInput
   enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutCategoryNestedInput
+  portfolioItems?: Prisma.PortfolioItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type ServiceCategoryCreateWithoutProductsInput = {
@@ -606,6 +633,7 @@ export type ServiceCategoryCreateWithoutProductsInput = {
   updatedAt?: Date | string
   services?: Prisma.ServiceCreateNestedManyWithoutCategoryInput
   enquiries?: Prisma.EnquiryCreateNestedManyWithoutCategoryInput
+  portfolioItems?: Prisma.PortfolioItemCreateNestedManyWithoutCategoryInput
 }
 
 export type ServiceCategoryUncheckedCreateWithoutProductsInput = {
@@ -620,6 +648,7 @@ export type ServiceCategoryUncheckedCreateWithoutProductsInput = {
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutCategoryInput
   enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutCategoryInput
+  portfolioItems?: Prisma.PortfolioItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type ServiceCategoryCreateOrConnectWithoutProductsInput = {
@@ -650,6 +679,7 @@ export type ServiceCategoryUpdateWithoutProductsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUpdateManyWithoutCategoryNestedInput
   enquiries?: Prisma.EnquiryUpdateManyWithoutCategoryNestedInput
+  portfolioItems?: Prisma.PortfolioItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type ServiceCategoryUncheckedUpdateWithoutProductsInput = {
@@ -664,6 +694,7 @@ export type ServiceCategoryUncheckedUpdateWithoutProductsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutCategoryNestedInput
   enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutCategoryNestedInput
+  portfolioItems?: Prisma.PortfolioItemUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type ServiceCategoryCreateWithoutEnquiriesInput = {
@@ -678,6 +709,7 @@ export type ServiceCategoryCreateWithoutEnquiriesInput = {
   updatedAt?: Date | string
   services?: Prisma.ServiceCreateNestedManyWithoutCategoryInput
   products?: Prisma.ProductCreateNestedManyWithoutCategoryInput
+  portfolioItems?: Prisma.PortfolioItemCreateNestedManyWithoutCategoryInput
 }
 
 export type ServiceCategoryUncheckedCreateWithoutEnquiriesInput = {
@@ -692,6 +724,7 @@ export type ServiceCategoryUncheckedCreateWithoutEnquiriesInput = {
   updatedAt?: Date | string
   services?: Prisma.ServiceUncheckedCreateNestedManyWithoutCategoryInput
   products?: Prisma.ProductUncheckedCreateNestedManyWithoutCategoryInput
+  portfolioItems?: Prisma.PortfolioItemUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type ServiceCategoryCreateOrConnectWithoutEnquiriesInput = {
@@ -722,6 +755,7 @@ export type ServiceCategoryUpdateWithoutEnquiriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUpdateManyWithoutCategoryNestedInput
   products?: Prisma.ProductUpdateManyWithoutCategoryNestedInput
+  portfolioItems?: Prisma.PortfolioItemUpdateManyWithoutCategoryNestedInput
 }
 
 export type ServiceCategoryUncheckedUpdateWithoutEnquiriesInput = {
@@ -736,6 +770,83 @@ export type ServiceCategoryUncheckedUpdateWithoutEnquiriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   services?: Prisma.ServiceUncheckedUpdateManyWithoutCategoryNestedInput
   products?: Prisma.ProductUncheckedUpdateManyWithoutCategoryNestedInput
+  portfolioItems?: Prisma.PortfolioItemUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type ServiceCategoryCreateWithoutPortfolioItemsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  imageUrl?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  services?: Prisma.ServiceCreateNestedManyWithoutCategoryInput
+  products?: Prisma.ProductCreateNestedManyWithoutCategoryInput
+  enquiries?: Prisma.EnquiryCreateNestedManyWithoutCategoryInput
+}
+
+export type ServiceCategoryUncheckedCreateWithoutPortfolioItemsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  imageUrl?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  services?: Prisma.ServiceUncheckedCreateNestedManyWithoutCategoryInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutCategoryInput
+  enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type ServiceCategoryCreateOrConnectWithoutPortfolioItemsInput = {
+  where: Prisma.ServiceCategoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServiceCategoryCreateWithoutPortfolioItemsInput, Prisma.ServiceCategoryUncheckedCreateWithoutPortfolioItemsInput>
+}
+
+export type ServiceCategoryUpsertWithoutPortfolioItemsInput = {
+  update: Prisma.XOR<Prisma.ServiceCategoryUpdateWithoutPortfolioItemsInput, Prisma.ServiceCategoryUncheckedUpdateWithoutPortfolioItemsInput>
+  create: Prisma.XOR<Prisma.ServiceCategoryCreateWithoutPortfolioItemsInput, Prisma.ServiceCategoryUncheckedCreateWithoutPortfolioItemsInput>
+  where?: Prisma.ServiceCategoryWhereInput
+}
+
+export type ServiceCategoryUpdateToOneWithWhereWithoutPortfolioItemsInput = {
+  where?: Prisma.ServiceCategoryWhereInput
+  data: Prisma.XOR<Prisma.ServiceCategoryUpdateWithoutPortfolioItemsInput, Prisma.ServiceCategoryUncheckedUpdateWithoutPortfolioItemsInput>
+}
+
+export type ServiceCategoryUpdateWithoutPortfolioItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  services?: Prisma.ServiceUpdateManyWithoutCategoryNestedInput
+  products?: Prisma.ProductUpdateManyWithoutCategoryNestedInput
+  enquiries?: Prisma.EnquiryUpdateManyWithoutCategoryNestedInput
+}
+
+export type ServiceCategoryUncheckedUpdateWithoutPortfolioItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  imageUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  services?: Prisma.ServiceUncheckedUpdateManyWithoutCategoryNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutCategoryNestedInput
+  enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 
@@ -747,12 +858,14 @@ export type ServiceCategoryCountOutputType = {
   services: number
   products: number
   enquiries: number
+  portfolioItems: number
 }
 
 export type ServiceCategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   services?: boolean | ServiceCategoryCountOutputTypeCountServicesArgs
   products?: boolean | ServiceCategoryCountOutputTypeCountProductsArgs
   enquiries?: boolean | ServiceCategoryCountOutputTypeCountEnquiriesArgs
+  portfolioItems?: boolean | ServiceCategoryCountOutputTypeCountPortfolioItemsArgs
 }
 
 /**
@@ -786,6 +899,13 @@ export type ServiceCategoryCountOutputTypeCountEnquiriesArgs<ExtArgs extends run
   where?: Prisma.EnquiryWhereInput
 }
 
+/**
+ * ServiceCategoryCountOutputType without action
+ */
+export type ServiceCategoryCountOutputTypeCountPortfolioItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PortfolioItemWhereInput
+}
+
 
 export type ServiceCategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -800,6 +920,7 @@ export type ServiceCategorySelect<ExtArgs extends runtime.Types.Extensions.Inter
   services?: boolean | Prisma.ServiceCategory$servicesArgs<ExtArgs>
   products?: boolean | Prisma.ServiceCategory$productsArgs<ExtArgs>
   enquiries?: boolean | Prisma.ServiceCategory$enquiriesArgs<ExtArgs>
+  portfolioItems?: boolean | Prisma.ServiceCategory$portfolioItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["serviceCategory"]>
 
@@ -844,6 +965,7 @@ export type ServiceCategoryInclude<ExtArgs extends runtime.Types.Extensions.Inte
   services?: boolean | Prisma.ServiceCategory$servicesArgs<ExtArgs>
   products?: boolean | Prisma.ServiceCategory$productsArgs<ExtArgs>
   enquiries?: boolean | Prisma.ServiceCategory$enquiriesArgs<ExtArgs>
+  portfolioItems?: boolean | Prisma.ServiceCategory$portfolioItemsArgs<ExtArgs>
   _count?: boolean | Prisma.ServiceCategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ServiceCategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -855,6 +977,7 @@ export type $ServiceCategoryPayload<ExtArgs extends runtime.Types.Extensions.Int
     services: Prisma.$ServicePayload<ExtArgs>[]
     products: Prisma.$ProductPayload<ExtArgs>[]
     enquiries: Prisma.$EnquiryPayload<ExtArgs>[]
+    portfolioItems: Prisma.$PortfolioItemPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1263,6 +1386,7 @@ export interface Prisma__ServiceCategoryClient<T, Null = never, ExtArgs extends 
   services<T extends Prisma.ServiceCategory$servicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServiceCategory$servicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ServicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   products<T extends Prisma.ServiceCategory$productsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServiceCategory$productsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   enquiries<T extends Prisma.ServiceCategory$enquiriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServiceCategory$enquiriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EnquiryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  portfolioItems<T extends Prisma.ServiceCategory$portfolioItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServiceCategory$portfolioItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PortfolioItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1763,6 +1887,30 @@ export type ServiceCategory$enquiriesArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.EnquiryScalarFieldEnum | Prisma.EnquiryScalarFieldEnum[]
+}
+
+/**
+ * ServiceCategory.portfolioItems
+ */
+export type ServiceCategory$portfolioItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PortfolioItem
+   */
+  select?: Prisma.PortfolioItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PortfolioItem
+   */
+  omit?: Prisma.PortfolioItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PortfolioItemInclude<ExtArgs> | null
+  where?: Prisma.PortfolioItemWhereInput
+  orderBy?: Prisma.PortfolioItemOrderByWithRelationInput | Prisma.PortfolioItemOrderByWithRelationInput[]
+  cursor?: Prisma.PortfolioItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PortfolioItemScalarFieldEnum | Prisma.PortfolioItemScalarFieldEnum[]
 }
 
 /**

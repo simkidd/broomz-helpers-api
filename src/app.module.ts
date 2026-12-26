@@ -18,12 +18,14 @@ import { PaymentsModule } from './modules/payments/payments.module.js';
 import { PaystackModule } from './modules/paystack/paystack.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
 import { ProductOrdersModule } from './modules/product-orders/product-orders.module.js';
+import { PortfolioModule } from './modules/portfolio/portfolio.module.js';
 import { RolesModule } from './modules/roles/roles.module.js';
 import { SchedulingModule } from './modules/scheduling/scheduling.module.js';
 import { ServiceCategoriesModule } from './modules/service-categories/service-categories.module.js';
 import { ServicesModule } from './modules/services/services.module.js';
 import { SettingsModule } from './modules/settings/settings.module.js';
 import { StaffModule } from './modules/staff/staff.module.js';
+import { TestimonialsModule } from './modules/testimonials/testimonials.module.js';
 import { UploadsModule } from './modules/uploads/uploads.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
@@ -63,6 +65,8 @@ import { UsersModule } from './modules/users/users.module.js';
     ServicesModule,
     ProductsModule,
     ProductOrdersModule,
+    PortfolioModule,
+    TestimonialsModule,
     AvailabilityModule,
     SchedulingModule,
     BookingsModule,

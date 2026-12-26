@@ -76,7 +76,9 @@ export const ModelName = {
   Notification: 'Notification',
   Enquiry: 'Enquiry',
   BusinessSettings: 'BusinessSettings',
-  AuditLog: 'AuditLog'
+  AuditLog: 'AuditLog',
+  Testimonial: 'Testimonial',
+  PortfolioItem: 'PortfolioItem'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -565,6 +567,41 @@ export const AuditLogScalarFieldEnum = {
 } as const
 
 export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typeof AuditLogScalarFieldEnum]
+
+
+export const TestimonialScalarFieldEnum = {
+  id: 'id',
+  customerName: 'customerName',
+  roleOrLocation: 'roleOrLocation',
+  serviceName: 'serviceName',
+  rating: 'rating',
+  quote: 'quote',
+  isPublished: 'isPublished',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TestimonialScalarFieldEnum = (typeof TestimonialScalarFieldEnum)[keyof typeof TestimonialScalarFieldEnum]
+
+
+export const PortfolioItemScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  categoryId: 'categoryId',
+  serviceName: 'serviceName',
+  location: 'location',
+  summary: 'summary',
+  imageUrl: 'imageUrl',
+  beforeImageUrl: 'beforeImageUrl',
+  completedAt: 'completedAt',
+  isPublished: 'isPublished',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PortfolioItemScalarFieldEnum = (typeof PortfolioItemScalarFieldEnum)[keyof typeof PortfolioItemScalarFieldEnum]
 
 
 export const SortOrder = {

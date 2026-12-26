@@ -271,9 +271,10 @@ model ServiceCategory {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
-  services  Service[]
-  products  Product[]
-  enquiries Enquiry[]
+  services       Service[]
+  products       Product[]
+  enquiries      Enquiry[]
+  portfolioItems PortfolioItem[]
 
   @@index([isActive, sortOrder])
   @@map("service_categories")
@@ -759,4 +760,41 @@ model AuditLog {
   @@index([action])
   @@index([createdAt])
   @@map("audit_logs")
+}
+
+model Testimonial {
+  id             String   @id @default(uuid()) @db.Uuid
+  customerName   String
+  roleOrLocation String?
+  serviceName    String?
+  rating         Int      @default(5)
+  quote          String
+  isPublished    Boolean  @default(true)
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@map("testimonials")
+}
+
+model PortfolioItem {
+  id             String           @id @default(uuid()) @db.Uuid
+  title          String
+  categoryId     String?          @db.Uuid
+  category       ServiceCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  serviceName    String?
+  location       String?
+  summary        String?
+  imageUrl       String
+  beforeImageUrl String?
+  completedAt    DateTime?
+  isPublished    Boolean          @default(true)
+  sortOrder      Int              @default(0)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  @@index([isPublished, sortOrder])
+  @@index([categoryId])
+  @@map("portfolio_items")
 }

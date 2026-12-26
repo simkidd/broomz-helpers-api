@@ -147,3 +147,13 @@ export type BusinessSettings = Prisma.BusinessSettingsModel
  * 
  */
 export type AuditLog = Prisma.AuditLogModel
+/**
+ * Model Testimonial
+ * 
+ */
+export type Testimonial = Prisma.TestimonialModel
+/**
+ * Model PortfolioItem
+ * 
+ */
+export type PortfolioItem = Prisma.PortfolioItemModel
