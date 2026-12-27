@@ -29,6 +29,7 @@ import { SHIPPING_OPTION_IDS } from '../shipping.js';
 
 export class ProductOrderItemInputDto {
   @ApiProperty() @IsUUID() productId!: string;
+  @ApiPropertyOptional() @IsOptional() @IsUUID() variantId?: string;
   @ApiProperty({ minimum: 1, maximum: 1000 })
   @IsInt()
   @Min(1)

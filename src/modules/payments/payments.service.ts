@@ -490,14 +490,26 @@ export class PaymentsService {
 
   private async restoreProductOrderStock(
     tx: Prisma.TransactionClient,
-    items: { productId: string | null; quantity: number }[],
+    items: { productId: string | null; variantId: string | null; quantity: number }[],
   ) {
     for (const item of items) {
       if (!item.productId) continue;
-      await tx.product.updateMany({
+      const product = await tx.product.findUnique({
         where: { id: item.productId },
-        data: { stockQuantity: { increment: item.quantity } },
+        select: { madeToOrder: true },
       });
+      if (product?.madeToOrder) continue;
+      if (item.variantId) {
+        await tx.productVariant.updateMany({
+          where: { id: item.variantId },
+          data: { stockQuantity: { increment: item.quantity } },
+        });
+      } else {
+        await tx.product.updateMany({
+          where: { id: item.productId },
+          data: { stockQuantity: { increment: item.quantity } },
+        });
+      }
     }
   }
 

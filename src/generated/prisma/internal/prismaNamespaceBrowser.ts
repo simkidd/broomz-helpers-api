@@ -61,6 +61,7 @@ export const ModelName = {
   Service: 'Service',
   Product: 'Product',
   ProductImage: 'ProductImage',
+  ProductVariant: 'ProductVariant',
   Booking: 'Booking',
   BookingItem: 'BookingItem',
   ProductOrder: 'ProductOrder',
@@ -240,6 +241,8 @@ export const ProductScalarFieldEnum = {
   priceKobo: 'priceKobo',
   minOrderQuantity: 'minOrderQuantity',
   stockQuantity: 'stockQuantity',
+  madeToOrder: 'madeToOrder',
+  prepDays: 'prepDays',
   isActive: 'isActive',
   sortOrder: 'sortOrder',
   createdAt: 'createdAt',
@@ -259,6 +262,20 @@ export const ProductImageScalarFieldEnum = {
 } as const
 
 export type ProductImageScalarFieldEnum = (typeof ProductImageScalarFieldEnum)[keyof typeof ProductImageScalarFieldEnum]
+
+
+export const ProductVariantScalarFieldEnum = {
+  id: 'id',
+  productId: 'productId',
+  label: 'label',
+  priceKobo: 'priceKobo',
+  stockQuantity: 'stockQuantity',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductVariantScalarFieldEnum = (typeof ProductVariantScalarFieldEnum)[keyof typeof ProductVariantScalarFieldEnum]
 
 
 export const BookingScalarFieldEnum = {
@@ -343,6 +360,7 @@ export const ProductOrderItemScalarFieldEnum = {
   id: 'id',
   productOrderId: 'productOrderId',
   productId: 'productId',
+  variantId: 'variantId',
   description: 'description',
   quantity: 'quantity',
   unitPriceKobo: 'unitPriceKobo',

@@ -1,5 +1,8 @@
 import { ApiProperty, ApiPropertyOptional, PartialType } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsInt,
   IsOptional,
@@ -7,12 +10,33 @@ import {
   IsUUID,
   IsUrl,
   Matches,
+  Max,
   MaxLength,
   Min,
   MinLength,
+  ValidateNested,
 } from 'class-validator';
 import { Sanitize } from '../../../common/decorators/index.js';
 import { PaginationQueryDto } from '../../../common/dto/pagination.dto.js';
+
+export class ProductVariantInputDto {
+  @ApiPropertyOptional() @IsOptional() @IsUUID() id?: string;
+
+  @ApiProperty({ example: '4L' })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  @Sanitize(60)
+  label!: string;
+
+  @ApiPropertyOptional({ description: 'kobo; leave empty for price on request' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  priceKobo?: number | null;
+
+  @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) stockQuantity?: number;
+}
 
 export class CreateProductDto {
   @ApiPropertyOptional() @IsOptional() @IsUUID() categoryId?: string;
@@ -58,6 +82,20 @@ export class CreateProductDto {
   @Min(1)
   minOrderQuantity?: number;
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) stockQuantity?: number;
+  @ApiPropertyOptional() @IsOptional() @IsBoolean() madeToOrder?: boolean;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(60)
+  prepDays?: number;
+  @ApiPropertyOptional({ type: [ProductVariantInputDto] })
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @ValidateNested({ each: true })
+  @Type(() => ProductVariantInputDto)
+  variants?: ProductVariantInputDto[];
   @ApiPropertyOptional() @IsOptional() @IsBoolean() isActive?: boolean;
   @ApiPropertyOptional() @IsOptional() @IsInt() @Min(0) sortOrder?: number;
 }

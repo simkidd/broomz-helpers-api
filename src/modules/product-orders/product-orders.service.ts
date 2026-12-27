@@ -162,9 +162,14 @@ export class ProductOrdersService {
   }
 
   async create(dto: CreateProductOrderDto, ctx: RequestContext) {
-    const productIds = dto.items.map((item) => item.productId);
-    if (new Set(productIds).size !== productIds.length)
-      throw new BadRequestException('Each product can only be listed once');
+    const productIds = [...new Set(dto.items.map((item) => item.productId))];
+    const itemKeys = dto.items.map(
+      (item) => `${item.productId}:${item.variantId ?? ''}`,
+    );
+    if (new Set(itemKeys).size !== itemKeys.length)
+      throw new BadRequestException(
+        'Each product option can only be listed once',
+      );
     const deliveryDate = this.parseDeliveryDate(dto.deliveryDate);
     const shipping = getShippingOption(dto.shippingOption);
 
@@ -175,6 +180,7 @@ export class ProductOrdersService {
           id: { in: productIds },
           isActive: true,
         },
+        include: { variants: true },
       });
       const productById = new Map(
         products.map((product) => [product.id, product]),
@@ -183,21 +189,33 @@ export class ProductOrdersService {
         const product = productById.get(line.productId);
         if (!product)
           throw new BadRequestException('A selected product is unavailable');
-        if (product.stockQuantity < line.quantity)
-          throw new BadRequestException(`${product.name} is out of stock`);
+        const variant = line.variantId
+          ? product.variants.find((v) => v.id === line.variantId)
+          : undefined;
+        if (line.variantId && !variant)
+          throw new BadRequestException('Selected product option is unavailable');
+        if (!line.variantId && product.variants.length > 0)
+          throw new BadRequestException(
+            `Please select a size/option for ${product.name}`,
+          );
+        const stock = variant ? variant.stockQuantity : product.stockQuantity;
+        const unitPrice = variant ? variant.priceKobo : product.priceKobo;
+        const label = variant
+          ? `${product.name} (${variant.label})`
+          : product.name;
+        if (!product.madeToOrder && stock < line.quantity)
+          throw new BadRequestException(`${label} is out of stock`);
         if (line.quantity < product.minOrderQuantity)
           throw new BadRequestException(
-            `${product.name} requires a minimum order of ${product.minOrderQuantity}`,
+            `${label} requires a minimum order of ${product.minOrderQuantity}`,
           );
         return {
           productId: product.id,
-          description: product.name,
+          variantId: variant?.id ?? null,
+          description: label,
           quantity: line.quantity,
-          unitPriceKobo: product.priceKobo,
-          totalKobo:
-            product.priceKobo === null
-              ? null
-              : product.priceKobo * line.quantity,
+          unitPriceKobo: unitPrice,
+          totalKobo: unitPrice === null ? null : unitPrice * line.quantity,
         };
       });
 
@@ -247,9 +265,14 @@ export class ProductOrdersService {
     if (paymentMethod === 'PAYSTACK' && !contactEmail)
       throw new BadRequestException('An email address is required for Paystack payment');
 
-    const productIds = dto.items.map((item) => item.productId);
-    if (new Set(productIds).size !== productIds.length)
-      throw new BadRequestException('Each product can only be listed once');
+    const productIds = [...new Set(dto.items.map((item) => item.productId))];
+    const itemKeys = dto.items.map(
+      (item) => `${item.productId}:${item.variantId ?? ''}`,
+    );
+    if (new Set(itemKeys).size !== itemKeys.length)
+      throw new BadRequestException(
+        'Each product option can only be listed once',
+      );
     const deliveryDate = this.parseDeliveryDate(dto.deliveryDate);
     const shipping =
       getShippingOption(dto.shippingOption ?? 'STANDARD') ??
@@ -261,6 +284,7 @@ export class ProductOrdersService {
     const created = await this.prisma.$transaction(async (tx) => {
       const products = await tx.product.findMany({
         where: { id: { in: productIds }, isActive: true },
+        include: { variants: true },
       });
       const productById = new Map(
         products.map((product) => [product.id, product]),
@@ -269,39 +293,70 @@ export class ProductOrdersService {
         const product = productById.get(line.productId);
         if (!product)
           throw new BadRequestException('A selected product is unavailable');
-        if (product.priceKobo === null)
+        const variant = line.variantId
+          ? product.variants.find((v) => v.id === line.variantId)
+          : undefined;
+        if (line.variantId && !variant)
+          throw new BadRequestException('Selected product option is unavailable');
+        if (!line.variantId && product.variants.length > 0)
           throw new BadRequestException(
-            `${product.name} needs a quote and cannot be paid online`,
+            `Please select a size/option for ${product.name}`,
+          );
+        const unitPrice = variant ? variant.priceKobo : product.priceKobo;
+        const stock = variant ? variant.stockQuantity : product.stockQuantity;
+        const label = variant
+          ? `${product.name} (${variant.label})`
+          : product.name;
+        if (unitPrice === null)
+          throw new BadRequestException(
+            `${label} needs a quote and cannot be paid online`,
           );
         if (line.quantity < product.minOrderQuantity)
           throw new BadRequestException(
-            `${product.name} requires a minimum order of ${product.minOrderQuantity}`,
+            `${label} requires a minimum order of ${product.minOrderQuantity}`,
           );
-        if (product.stockQuantity < line.quantity)
+        if (!product.madeToOrder && stock < line.quantity)
           throw new ConflictException(
-            `${product.name} has only ${product.stockQuantity} available`,
+            `${label} has only ${stock} available`,
           );
         return {
           productId: product.id,
-          description: product.name,
+          variantId: variant?.id ?? null,
+          madeToOrder: product.madeToOrder,
+          description: label,
           quantity: line.quantity,
-          unitPriceKobo: product.priceKobo,
-          totalKobo: product.priceKobo * line.quantity,
+          unitPriceKobo: unitPrice,
+          totalKobo: unitPrice * line.quantity,
         };
       });
 
       for (const line of lines) {
-        const reservation = await tx.product.updateMany({
-          where: {
-            id: line.productId,
-            stockQuantity: { gte: line.quantity },
-          },
-          data: { stockQuantity: { decrement: line.quantity } },
-        });
-        if (reservation.count !== 1)
-          throw new ConflictException(
-            'Stock changed while checking out. Please review your quantities.',
-          );
+        if (line.madeToOrder) continue;
+        if (line.variantId) {
+          const reservation = await tx.productVariant.updateMany({
+            where: {
+              id: line.variantId,
+              stockQuantity: { gte: line.quantity },
+            },
+            data: { stockQuantity: { decrement: line.quantity } },
+          });
+          if (reservation.count !== 1)
+            throw new ConflictException(
+              'Stock changed while checking out. Please review your quantities.',
+            );
+        } else {
+          const reservation = await tx.product.updateMany({
+            where: {
+              id: line.productId,
+              stockQuantity: { gte: line.quantity },
+            },
+            data: { stockQuantity: { decrement: line.quantity } },
+          });
+          if (reservation.count !== 1)
+            throw new ConflictException(
+              'Stock changed while checking out. Please review your quantities.',
+            );
+        }
       }
 
       const itemsTotalKobo = lines.reduce(
@@ -334,7 +389,16 @@ export class ProductOrdersService {
           deliveryNotes: dto.deliveryNotes,
           customerNotes: dto.customerNotes,
           quotedAmountKobo: totalKobo,
-          items: { create: lines },
+          items: {
+            create: lines.map((line) => ({
+              productId: line.productId,
+              variantId: line.variantId,
+              description: line.description,
+              quantity: line.quantity,
+              unitPriceKobo: line.unitPriceKobo,
+              totalKobo: line.totalKobo,
+            })),
+          },
         },
         include,
       });
@@ -502,14 +566,26 @@ export class ProductOrdersService {
 
   private async restoreStock(
     tx: Prisma.TransactionClient,
-    items: { productId: string | null; quantity: number }[],
+    items: { productId: string | null; variantId: string | null; quantity: number }[],
   ) {
     for (const item of items) {
       if (!item.productId) continue;
-      await tx.product.updateMany({
+      const product = await tx.product.findUnique({
         where: { id: item.productId },
-        data: { stockQuantity: { increment: item.quantity } },
+        select: { madeToOrder: true },
       });
+      if (product?.madeToOrder) continue;
+      if (item.variantId) {
+        await tx.productVariant.updateMany({
+          where: { id: item.variantId },
+          data: { stockQuantity: { increment: item.quantity } },
+        });
+      } else {
+        await tx.product.updateMany({
+          where: { id: item.productId },
+          data: { stockQuantity: { increment: item.quantity } },
+        });
+      }
     }
   }
 

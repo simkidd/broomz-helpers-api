@@ -20,6 +20,7 @@ import type {
 
 const include = {
   images: { orderBy: { sortOrder: 'asc' } },
+  variants: { orderBy: { sortOrder: 'asc' } },
   category: { select: { id: true, name: true, slug: true } },
 } satisfies Prisma.ProductInclude;
 
@@ -38,12 +39,21 @@ export class ProductsService {
         : q.isActive !== undefined
           ? { isActive: q.isActive === 'true' }
           : {}),
-      ...(q.inStock !== undefined
+      ...(q.inStock === 'true'
         ? {
-            stockQuantity:
-              q.inStock === 'true' ? { gt: 0 } : { equals: 0 },
+            OR: [
+              { madeToOrder: true },
+              { stockQuantity: { gt: 0 } },
+              { variants: { some: { stockQuantity: { gt: 0 } } } },
+            ],
           }
-        : {}),
+        : q.inStock === 'false'
+          ? {
+              madeToOrder: false,
+              stockQuantity: { equals: 0 },
+              variants: { none: { stockQuantity: { gt: 0 } } },
+            }
+          : {}),
       ...(q.category ? { category: { slug: q.category } } : {}),
       ...(q.search
         ? {
@@ -105,10 +115,23 @@ export class ProductsService {
       (await this.prisma.product.findUnique({ where: { slug: dto.slug } }))
     )
       throw new ConflictException('A product with this slug already exists');
+    const { variants, ...rest } = dto;
     const p = await this.prisma.product.create({
       data: {
-        ...dto,
+        ...rest,
         slug: dto.slug ?? (await this.uniqueSlug(slugify(dto.name))),
+        ...(variants && variants.length > 0
+          ? {
+              variants: {
+                create: variants.map((v, i) => ({
+                  label: v.label,
+                  priceKobo: v.priceKobo ?? null,
+                  stockQuantity: v.stockQuantity ?? 0,
+                  sortOrder: i,
+                })),
+              },
+            }
+          : {}),
       },
       include,
     });
@@ -123,10 +146,46 @@ export class ProductsService {
 
   async update(id: string, dto: UpdateProductDto, ctx: RequestContext) {
     await this.getById(id);
-    const p = await this.prisma.product.update({
-      where: { id },
-      data: dto,
-      include,
+    const { variants, ...rest } = dto;
+    const p = await this.prisma.$transaction(async (tx) => {
+      if (variants !== undefined) {
+        const keepIds = variants.map((v) => v.id).filter((x): x is string => Boolean(x));
+        await tx.productVariant.deleteMany({
+          where: {
+            productId: id,
+            ...(keepIds.length > 0 ? { id: { notIn: keepIds } } : {}),
+          },
+        });
+        for (let i = 0; i < variants.length; i++) {
+          const v = variants[i];
+          if (v.id) {
+            await tx.productVariant.updateMany({
+              where: { id: v.id, productId: id },
+              data: {
+                label: v.label,
+                priceKobo: v.priceKobo ?? null,
+                stockQuantity: v.stockQuantity ?? 0,
+                sortOrder: i,
+              },
+            });
+          } else {
+            await tx.productVariant.create({
+              data: {
+                productId: id,
+                label: v.label,
+                priceKobo: v.priceKobo ?? null,
+                stockQuantity: v.stockQuantity ?? 0,
+                sortOrder: i,
+              },
+            });
+          }
+        }
+      }
+      return tx.product.update({
+        where: { id },
+        data: rest,
+        include,
+      });
     });
     await this.audit.log(ctx, {
       action: 'product.updated',
